@@ -1,0 +1,415 @@
+上海生腾数据科技有限公司
+
+92.75-全球企业基本信息
+
+文档修订历史记录
+文档版本
+
+修订内容
+
+修订日期
+
+1.00
+
+2026-01-21 18:20:03
+
+Page 1/6
+
+上海生腾数据科技有限公司
+
+1、接口介绍
+通过eid查询全球企业基本信息，包括英文名称、本地名称、历史名称、注册号码、成立年份、
+所在国家、状态、类型等信息
+
+2、接口地址
+https://api.qixin.com/APIService/globalEnterprise/enterprise/basic
+
+3、数据格式
+JSON
+
+4、请求方法
+GET
+
+5、请求示例
+https://api.qixin.com/APIService/globalEnterprise/enterprise/basic?eid=26b6095f-26c5ea31-f645-1ab3d85da181
+
+6、接口描述
+6.1 请求参数（Header）
+参数名
+
+字段类型
+
+必填
+
+描述
+
+Auth-Version
+appkey
+
+String
+String
+
+是
+是
+
+timestamp
+
+String
+
+是
+
+sign
+
+String
+
+是
+
+2.0（参数值），固定传入：2.0
+启信开放平台获取，获取方式：个人中心-安全
+中心-API密钥，获取appkey的同时，请完成IP
+白名单的配置：个人中心-安全中心-APIIP白名单
+设置，如未配置，接口调试会报错“104未添加I
+P白名单”
+UNIX时间戳，精确到毫秒，示例：1656921036
+000，当前系统时间近10分钟有效
+验证加密值，加密规则：appkey+timestamp+s
+ecret_key组成的32位md5加密的小写字符串（
+实际加密不带入‘+’）
+
+6.2 请求参数（Query）
+
+Page 2/6
+
+上海生腾数据科技有限公司
+
+参数名
+
+字段类型
+
+必填
+
+描述
+
+eid
+
+String
+
+是
+
+企业eid
+
+6.3 响应参数（Response）
+参数名
+
+字段类型
+
+字段长度 必填描述
+
+status
+message
+sign
+data
+
+String
+String
+String
+Object
+
+10
+255
+32
+-
+
+字段类型
+
+字段长度 必填描述
+
+否
+否
+否
+否
+
+返回结果状态
+返回结果消息
+数据签名
+
+data
+
+参数名
+
+eid
+String
+ename
+String
+ename_local
+String
+ename_en
+String
+ename_pv
+Array
+reg_no
+String
+tin
+String
+lei
+String
+start_year
+String
+start_date
+String
+reg_country_cod String
+e
+reg_city
+String
+status_code
+String
+
+255
+255
+255
+255
+255
+255
+255
+50
+50
+10
+
+否
+否
+否
+否
+否
+否
+否
+否
+否
+否
+否
+
+企业eid
+企业通用名称
+企业本地名称
+企业英文名称
+企业历史名称
+本地注册号码
+税号
+LEI码
+成立年份
+成立日期
+注册国家代码
+
+255
+10
+
+否
+否
+
+hq_country_cod String
+e
+hq_city
+String
+hq_postal_code String
+
+10
+
+否
+
+注册城市
+企业运营状态代码，枚举值：1存续，2注
+销，3吊销，4撤销，5迁出，6设立中，7清
+算中，8停业，9其他，10空，11歇业，12
+责令关闭，13已取缔非法社会组织，14涉
+嫌非法社会组织
+总部所在国家代码
+
+255
+255
+
+否
+否
+
+总部所在城市
+总部邮编
+
+Page 3/6
+
+上海生腾数据科技有限公司
+
+address
+String
+employees_num String
+oper_name
+String
+oper_type
+String
+entity_type
+String
+legal_form
+String
+
+2000
+255
+255
+255
+50
+10
+
+否
+否
+否
+否
+否
+否
+
+econ_kind
+
+String
+
+10
+
+否
+
+reg_capi
+String
+reg_capi_curren String
+cy
+actual_capi
+String
+revoke_date
+String
+end_date
+String
+check_date
+String
+
+255
+10
+
+否
+否
+
+地址
+员工人数
+公司代表人
+代表人类型
+主体类型，枚举值：P个体户，E企业
+法律组织形式，枚举值：INC股份有限公司
+；LLC有限责任公司；Others其他
+机构经济类型，枚举值：1企业，2社会组
+织，3政府机关、事业单位和学术机构，4
+律所等其他组织机构
+注册资本
+注册资本币种
+
+255
+50
+50
+50
+
+否
+否
+否
+否
+
+实收资金
+吊销日期
+注销日期
+核准日期
+
+6.4 响应参数示例
+{
+"data": {
+"actual_capi": "",
+"address": "3007, Nakashima,Shikama-ku",
+"check_date": "",
+"econ_kind": "1",
+"eid": "26b6095f-26c5-ea31-f645-1ab3d85da181",
+"employees_num": "6397",
+"ename": "Sanyo Special Steel Co Ltd",
+"ename_en": "Sanyo Special Steel Co Ltd",
+"ename_local": "山陽特殊製鋼株式会社",
+"ename_pv": "",
+
+Page 4/6
+
+上海生腾数据科技有限公司
+
+"end_date": "",
+"entity_type": "E",
+"hq_city": "HIMEJI-SHI",
+"hq_country_code": "JP",
+"hq_postal_code": "672-8677",
+"legal_form": "",
+"lei": "353800W8GAQF6S13HA33",
+"oper_name": "",
+"oper_type": "",
+"reg_capi": "",
+"reg_capi_currency": "",
+"reg_city": "HIMEJI-SHI",
+"reg_country_code": "JP",
+"reg_no": "",
+"revoke_date": "",
+"start_date": "1935-01-11",
+"start_year": "1935",
+"status_code": "1",
+"tin": "6140001058935"
+},
+"message": "操作成功",
+"sign": "0bfe6c8a242e4ca8811e278b6d3ed4fe",
+"status": "200"
+}
+
+7、错误码参照
+
+Page 5/6
+
+上海生腾数据科技有限公司
+
+返回结果
+
+状态
+
+200
+201
+202
+203
+207
+208
+209
+213
+214
+216
+220
+101
+102
+103
+104
+105
+109
+110
+113
+
+查询成功
+查询无结果
+该实时查询Job进行中
+数据正在更新，请稍后查询
+查询错误，请联系技术人员
+参数名错误或参数为空
+接口查询异常，请联系技术人员
+调用次数超过今日额度限制
+接口调用鉴权失败
+调用次数超过账户额度限制
+证件号未校验
+Appkey无效
+账户余额不足
+appkey被停用
+未添加IP白名单
+未授权调用该接口
+接口被停用等其他状态
+账户已过期
+账户未激活
+
+Page 6/6
+
+

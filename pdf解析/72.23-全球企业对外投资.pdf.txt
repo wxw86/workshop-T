@@ -1,0 +1,515 @@
+上海生腾数据科技有限公司
+
+72.23-全球企业对外投资
+
+文档修订历史记录
+文档版本
+
+修订内容
+
+修订日期
+
+1.00
+
+2026-01-29 14:11:14
+
+Page 1/11
+
+上海生腾数据科技有限公司
+
+1、接口介绍
+通过企业id查询企业的对外投资信息，包括被投资企业名称、所在国家或地区、识别码和识别
+码类型、直接持股比例、总持股比例等。
+
+2、接口地址
+https://api.qixin.com/APIService/globalEnterprise/enterprise/investment
+
+3、数据格式
+JSON
+
+4、请求方法
+GET
+
+5、请求示例
+https://api.qixin.com/APIService/globalEnterprise/enterprise/investment?eid=26b6095f26c5-ea31-f645-1ab3d85da181
+
+6、接口描述
+6.1 请求参数（Header）
+参数名
+
+字段类型
+
+必填
+
+描述
+
+Auth-Version
+appkey
+
+String
+String
+
+是
+是
+
+timestamp
+
+String
+
+是
+
+sign
+
+String
+
+是
+
+2.0（参数值），固定传入：2.0
+启信开放平台获取，获取方式：个人中心-安全
+中心-API密钥，获取appkey的同时，请完成IP
+白名单的配置：个人中心-安全中心-APIIP白名单
+设置，如未配置，接口调试会报错“104未添加I
+P白名单”
+UNIX时间戳，精确到毫秒，示例：1656921036
+000，当前系统时间近10分钟有效
+验证加密值，加密规则：appkey+timestamp+s
+ecret_key组成的32位md5加密的小写字符串（
+实际加密不带入‘+’）
+
+6.2 请求参数（Query）
+
+Page 2/11
+
+上海生腾数据科技有限公司
+
+参数名
+
+字段类型
+
+必填
+
+描述
+
+eid
+skip
+
+String
+Number
+
+是
+否
+
+企业eid
+跳过条目数（默认为0，单页返回10条数据）
+
+6.3 响应参数（Response）
+参数名
+
+字段类型
+
+字段长度 必填描述
+
+Object
+
+10
+255
+32
+-
+
+参数名
+
+字段类型
+
+字段长度 必填描述
+
+total
+num
+items
+
+Number
+Number
+Array
+
+-
+
+字段类型
+
+字段长度 必填描述
+
+status
+message
+sign
+data
+
+否
+否
+否
+否
+
+返回结果状态
+返回结果消息
+数据签名
+
+data
+
+否
+否
+否
+
+返回列表中的记录总条数
+当前返回的条目数
+
+items
+
+参数名
+
+invested_eid
+String
+invested_name String
+invested_identifi String
+er
+invested_identifi String
+er_type
+stock_num
+String
+direct_pct
+String
+total_pct
+String
+should_capi
+String
+real_capi
+String
+should_capi_co String
+nv
+currency_code String
+
+255
+32
+255
+
+否
+否
+否
+
+被投资公司id
+被投资公司名称
+被投资企业证件号码
+
+255
+
+否
+
+被投资企业证件类型
+
+255
+255
+255
+255
+255
+255
+
+否
+否
+否
+否
+否
+否
+
+在被投资公司的持股数
+在被投资公司直接持股比例（%）
+在被投资公司总持股比例（%）
+应缴额
+实缴额
+应缴额（转换为万元人民币的）
+
+255
+
+否
+
+货币代码
+
+Page 3/11
+
+上海生腾数据科技有限公司
+
+invested_countr String
+y_code
+should_con_dat String
+e
+update_time
+String
+
+255
+
+否
+
+被投资公司国家代码
+
+255
+
+否
+
+应缴出资日期
+
+255
+
+否
+
+对外投资信息更新时间
+
+6.4 响应参数示例
+{
+"data": {
+"items": [
+{
+"currency_code": "",
+"direct_pct": "100",
+"invested_country_code": "SE",
+"invested_eid": "e35393dc-d35c-d88b-d2cd-79754f13e8d2",
+"invested_identifier": "5568135379",
+"invested_identifier_type": "未定义",
+"invested_name": "OVAKO GROUP AB",
+"real_capi": "",
+"should_capi": "",
+"should_capi_conv": "",
+"should_con_date": "",
+"stock_num": "",
+"total_pct": "100",
+"update_time": "2025-05"
+},
+{
+"currency_code": "",
+
+Page 4/11
+
+上海生腾数据科技有限公司
+
+"direct_pct": "100",
+"invested_country_code": "JP",
+"invested_eid": "253d1a0f-4790-c162-c667-99f5e0da0132",
+"invested_identifier": "4140001059118",
+"invested_identifier_type": "日本法人编号",
+"invested_name": "SANTOKU COMPUTER SERVICE CO.,LTD",
+"real_capi": "",
+"should_capi": "",
+"should_capi_conv": "",
+"should_con_date": "",
+"stock_num": "",
+"total_pct": "100",
+"update_time": "2024-03"
+},
+{
+"currency_code": "",
+"direct_pct": "100",
+"invested_country_code": "JP",
+"invested_eid": "a4a660cb-7bb3-f187-9957-282fbfa07ad4",
+"invested_identifier": "6140001059116",
+"invested_identifier_type": "日本法人编号",
+"invested_name": "SANTOKU KOGYO KK",
+"real_capi": "",
+"should_capi": "",
+"should_capi_conv": "",
+
+Page 5/11
+
+上海生腾数据科技有限公司
+
+"should_con_date": "",
+"stock_num": "",
+"total_pct": "100",
+"update_time": "2024-03"
+},
+{
+"currency_code": "",
+"direct_pct": "100",
+"invested_country_code": "JP",
+"invested_eid": "ee0d6af6-cb9b-ea54-d166-1b2b2b5ea828",
+"invested_identifier": "7140001059115",
+"invested_identifier_type": "日本法人编号",
+"invested_name": "SANTOKU TECH CO.,LTD.",
+"real_capi": "",
+"should_capi": "",
+"should_capi_conv": "",
+"should_con_date": "",
+"stock_num": "",
+"total_pct": "100",
+"update_time": "2024-03"
+},
+{
+"currency_code": "",
+"direct_pct": "100",
+"invested_country_code": "CN",
+
+Page 6/11
+
+上海生腾数据科技有限公司
+
+"invested_eid": "2d5633a8-d01e-443b-9783-513f52fc5efa",
+"invested_identifier": "91310000568086150N",
+"invested_identifier_type": "统一社会信用代码",
+"invested_name": "SANYO SPECIAL STEEL TRADING (SHA",
+"real_capi": "",
+"should_capi": "",
+"should_capi_conv": "",
+"should_con_date": "",
+"stock_num": "",
+"total_pct": "100",
+"update_time": "2024-03"
+},
+{
+"currency_code": "",
+"direct_pct": "100",
+"invested_country_code": "TH",
+"invested_eid": "c46e5ecb-d5ef-51f6-df8d-54e7dfec0d9f",
+"invested_identifier": "0115557017215",
+"invested_identifier_type": "泰国商业注册号",
+"invested_name": "SIAM SANYO SPECIAL STEEL PRODUCT",
+"real_capi": "",
+"should_capi": "",
+"should_capi_conv": "",
+"should_con_date": "",
+"stock_num": "",
+
+Page 7/11
+
+上海生腾数据科技有限公司
+
+"total_pct": "100",
+"update_time": "2024-03"
+},
+{
+"currency_code": "",
+"direct_pct": "100",
+"invested_country_code": "JP",
+"invested_eid": "c7a79bd2-5444-5a83-5e04-03a76eb8e748",
+"invested_identifier": "8120001165021",
+"invested_identifier_type": "日本法人编号",
+"invested_name": "YOHKOHBUSSAN CO.,LTD.",
+"real_capi": "",
+"should_capi": "",
+"should_capi_conv": "",
+"should_con_date": "",
+"stock_num": "",
+"total_pct": "100",
+"update_time": "2024-03"
+},
+{
+"currency_code": "",
+"direct_pct": "99.64",
+"invested_country_code": "ID",
+"invested_eid": "25871ca7-cd3b-49f9-3a51-3e4536e08c1a",
+"invested_identifier": "",
+
+Page 8/11
+
+上海生腾数据科技有限公司
+
+"invested_identifier_type": "",
+"invested_name": "PT SANYO SPECIAL STEEL INDONESIA",
+"real_capi": "",
+"should_capi": "",
+"should_capi_conv": "",
+"should_con_date": "",
+"stock_num": "",
+"total_pct": "",
+"update_time": "2025-02"
+},
+{
+"currency_code": "",
+"direct_pct": "99",
+"invested_country_code": "IN",
+"invested_eid": "6770b055-18e0-f7a8-b654-647033e11090",
+"invested_identifier": "U27101HR2012FTC044819",
+"invested_identifier_type": "印度公司识别号",
+"invested_name": "SANYO SPECIAL STEEL INDIA PRIVAT",
+"real_capi": "",
+"should_capi": "",
+"should_capi_conv": "",
+"should_con_date": "",
+"stock_num": "",
+"total_pct": "",
+"update_time": "2025-05"
+
+Page 9/11
+
+上海生腾数据科技有限公司
+
+},
+{
+"currency_code": "",
+"direct_pct": "94.48",
+"invested_country_code": "CN",
+"invested_eid": "331c48c6-099b-9da2-4579-da1b9acc3919",
+"invested_identifier": "91330281730144372B",
+"invested_identifier_type": "统一社会信用代码",
+"invested_name": "NINGBO SANYANG SPECIAL STEEL PRO",
+"real_capi": "",
+"should_capi": "",
+"should_capi_conv": "",
+"should_con_date": "",
+"stock_num": "",
+"total_pct": "",
+"update_time": "2024-03"
+}
+],
+"num": 10,
+"total": 25
+},
+"message": "操作成功",
+"sign": "fd2da3300d7f4176b874c317d398572d",
+"status": "200"
+}
+
+Page 10/11
+
+上海生腾数据科技有限公司
+
+7、错误码参照
+返回结果
+
+状态
+
+200
+201
+202
+203
+207
+208
+209
+213
+214
+216
+220
+101
+102
+103
+104
+105
+109
+110
+113
+
+查询成功
+查询无结果
+该实时查询Job进行中
+数据正在更新，请稍后查询
+查询错误，请联系技术人员
+参数名错误或参数为空
+接口查询异常，请联系技术人员
+调用次数超过今日额度限制
+接口调用鉴权失败
+调用次数超过账户额度限制
+证件号未校验
+Appkey无效
+账户余额不足
+appkey被停用
+未添加IP白名单
+未授权调用该接口
+接口被停用等其他状态
+账户已过期
+账户未激活
+
+Page 11/11
+
+

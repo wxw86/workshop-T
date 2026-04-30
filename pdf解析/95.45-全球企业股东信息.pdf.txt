@@ -1,0 +1,524 @@
+上海生腾数据科技有限公司
+
+95.45-全球企业股东信息
+
+文档修订历史记录
+文档版本
+
+修订内容
+
+修订日期
+
+1.00
+
+2026-02-02 10:42:59
+
+Page 1/11
+
+上海生腾数据科技有限公司
+
+1、接口介绍
+通过企业id查询企业的股东信息，包括股东名称、股东企业识别码、股东企业识别码类型、股
+东所在国家代码、股东实体类型、股东持股比例等信息
+
+2、接口地址
+https://api.qixin.com/APIService/globalEnterprise/ownership/shareholderInfo
+
+3、数据格式
+JSON
+
+4、请求方法
+GET
+
+5、请求示例
+https://api.qixin.com/APIService/globalEnterprise/ownership/shareholderInfo?eid=26b
+6095f-26c5-ea31-f645-1ab3d85da181
+
+6、接口描述
+6.1 请求参数（Header）
+参数名
+
+字段类型
+
+必填
+
+描述
+
+Auth-Version
+appkey
+
+String
+String
+
+是
+是
+
+timestamp
+
+String
+
+是
+
+sign
+
+String
+
+是
+
+2.0（参数值），固定传入：2.0
+启信开放平台获取，获取方式：个人中心-安全
+中心-API密钥，获取appkey的同时，请完成IP
+白名单的配置：个人中心-安全中心-APIIP白名单
+设置，如未配置，接口调试会报错“104未添加I
+P白名单”
+UNIX时间戳，精确到毫秒，示例：1656921036
+000，当前系统时间近10分钟有效
+验证加密值，加密规则：appkey+timestamp+s
+ecret_key组成的32位md5加密的小写字符串（
+实际加密不带入‘+’）
+
+6.2 请求参数（Query）
+
+Page 2/11
+
+上海生腾数据科技有限公司
+
+参数名
+
+字段类型
+
+必填
+
+描述
+
+eid
+skip
+
+String
+Number
+
+是
+是
+
+企业eid
+跳过条目数（默认为0，单页返回10条数据）
+
+6.3 响应参数（Response）
+参数名
+
+字段类型
+
+字段长度 必填描述
+
+Object
+
+10
+255
+32
+-
+
+参数名
+
+字段类型
+
+字段长度 必填描述
+
+total
+num
+items
+
+Number
+Number
+Array
+
+-
+
+字段类型
+
+字段长度 必填描述
+
+status
+message
+sign
+data
+
+否
+否
+否
+否
+
+返回结果状态
+返回结果消息
+数据签名
+返回列表中记录总数
+
+data
+
+否
+否
+否
+
+当前返回的条目数
+数据列表
+
+items
+
+参数名
+
+sh_eid
+String
+sh_name
+String
+sh_identifier
+String
+sh_identifier_typ String
+e
+sh_country_cod String
+e
+sh_entity_type String
+should_capi_co Number
+nv
+direct_pct
+String
+total_pct
+String
+should_capi_dat String
+e
+
+255
+255
+255
+255
+
+否
+否
+否
+否
+
+股东eid
+股东名称
+股东企业识别码
+股东企业识别码类型
+
+10
+
+否
+
+股东所在国家代码
+
+20
+-
+
+否
+否
+
+股东实体类型
+股东认缴额（万人民币）
+
+50
+50
+64
+
+否
+否
+否
+
+股东直接持股比例（%）
+股东总持股比例（%）
+认缴出资日期
+
+Page 3/11
+
+上海生腾数据科技有限公司
+
+real_capi_amou String
+nt
+real_capi_date String
+should_capi_am Number
+ount
+capi_currency_c String
+ode
+share_held
+String
+share_held_valu String
+e
+share_type
+String
+share_holdings_ String
+date
+
+50
+
+否
+
+股东实缴额（万）
+
+64
+-
+
+否
+否
+
+实缴出资日期
+股东认缴额（万）
+
+20
+
+否
+
+币种编码
+
+255
+255
+
+否
+否
+
+持股数
+持股市值
+
+255
+64
+
+否
+否
+
+股份类型
+持股日期
+
+6.4 响应参数示例
+{
+"data": {
+"items": [
+{
+"capi_currency_code": "",
+"direct_pct": "92.30",
+"real_capi_amount": "",
+"real_capi_date": "",
+"sh_country_code": "JP",
+"sh_eid": "79c49c25-c9e7-f86f-526e-a169c7014c74",
+"sh_entity_type": "E",
+"sh_identifier": "3010001008848",
+"sh_identifier_type": "日本法人编号",
+"sh_name": "NIPPON STEEL CORPORATION",
+"share_held": "",
+
+Page 4/11
+
+上海生腾数据科技有限公司
+
+"share_held_value": "",
+"share_holdings_date": "",
+"share_type": "",
+"should_capi_amount": null,
+"should_capi_conv": null,
+"should_capi_date": "",
+"total_pct": ""
+},
+{
+"capi_currency_code": "",
+"direct_pct": "",
+"real_capi_amount": "",
+"real_capi_date": "",
+"sh_country_code": "JP",
+"sh_eid": "26b507d2-9f4b-7bdc-06a8-0d69a888e998",
+"sh_entity_type": "E",
+"sh_identifier": "5010001069616",
+"sh_identifier_type": "日本法人编号",
+"sh_name": "CUSTODY BANK OF JAPAN, LTD",
+"share_held": "",
+"share_held_value": "",
+"share_holdings_date": "",
+"share_type": "",
+"should_capi_amount": null,
+"should_capi_conv": null,
+
+Page 5/11
+
+上海生腾数据科技有限公司
+
+"should_capi_date": "",
+"total_pct": ""
+},
+{
+"capi_currency_code": "",
+"direct_pct": "",
+"real_capi_amount": "",
+"real_capi_date": "",
+"sh_country_code": "JP",
+"sh_eid": "c307e261-aae4-cdf7-5d36-349c97e026a3",
+"sh_entity_type": "E",
+"sh_identifier": "7010001075892",
+"sh_identifier_type": "日本法人编号",
+"sh_name": "MARUBENI-ITOCHU STEEL INC.",
+"share_held": "",
+"share_held_value": "",
+"share_holdings_date": "",
+"share_type": "",
+"should_capi_amount": null,
+"should_capi_conv": null,
+"should_capi_date": "",
+"total_pct": ""
+},
+{
+"capi_currency_code": "",
+
+Page 6/11
+
+上海生腾数据科技有限公司
+
+"direct_pct": "",
+"real_capi_amount": "",
+"real_capi_date": "",
+"sh_country_code": "JP",
+"sh_eid": "554ec90e-b9bc-c23f-1105-d3601117566c",
+"sh_entity_type": "E",
+"sh_identifier": "2010401041086",
+"sh_identifier_type": "日本法人编号",
+"sh_name": "MASTER TRUST BANK OF JAPAN, LTD",
+"share_held": "",
+"share_held_value": "",
+"share_holdings_date": "",
+"share_type": "",
+"should_capi_amount": null,
+"should_capi_conv": null,
+"should_capi_date": "",
+"total_pct": ""
+},
+{
+"capi_currency_code": "",
+"direct_pct": "",
+"real_capi_amount": "",
+"real_capi_date": "",
+"sh_country_code": "JP",
+"sh_eid": "d1541331-75f0-bfd0-4eb5-2fcbd728de9a",
+
+Page 7/11
+
+上海生腾数据科技有限公司
+
+"sh_entity_type": "E",
+"sh_identifier": "5010001008846",
+"sh_identifier_type": "日本法人编号",
+"sh_name": "MUFG BANK LTD",
+"share_held": "",
+"share_held_value": "",
+"share_holdings_date": "",
+"share_type": "",
+"should_capi_amount": null,
+"should_capi_conv": null,
+"should_capi_date": "",
+"total_pct": ""
+},
+{
+"capi_currency_code": "",
+"direct_pct": "",
+"real_capi_amount": "",
+"real_capi_date": "",
+"sh_country_code": "JP",
+"sh_eid": "aff5bbbe-8bce-b0d6-99bb-f691441f1a12",
+"sh_entity_type": "E",
+"sh_identifier": "2010001054018",
+"sh_identifier_type": "日本法人编号",
+"sh_name": "NOMURA TRUST AND BANKING CO LTD",
+"share_held": "",
+
+Page 8/11
+
+上海生腾数据科技有限公司
+
+"share_held_value": "",
+"share_holdings_date": "",
+"share_type": "",
+"should_capi_amount": null,
+"should_capi_conv": null,
+"should_capi_date": "",
+"total_pct": ""
+},
+{
+"capi_currency_code": "",
+"direct_pct": "",
+"real_capi_amount": "",
+"real_capi_date": "",
+"sh_country_code": "JP",
+"sh_eid": "3567ca67-9164-88b5-cec0-ba0e572214e3",
+"sh_entity_type": "E",
+"sh_identifier": "5010001008813",
+"sh_identifier_type": "日本法人编号",
+"sh_name": "SUMITOMO MITSUI BANKING CORPORATION",
+"share_held": "",
+"share_held_value": "",
+"share_holdings_date": "",
+"share_type": "",
+"should_capi_amount": null,
+"should_capi_conv": null,
+
+Page 9/11
+
+上海生腾数据科技有限公司
+
+"should_capi_date": "",
+"total_pct": ""
+}
+],
+"num": 7,
+"total": 7
+},
+"message": "操作成功",
+"sign": "717a87aa04924e70815396b00ab264d1",
+"status": "200"
+}
+
+7、错误码参照
+返回结果
+
+状态
+
+200
+201
+202
+203
+207
+208
+209
+213
+214
+216
+220
+101
+102
+103
+104
+105
+109
+
+查询成功
+查询无结果
+该实时查询Job进行中
+数据正在更新，请稍后查询
+查询错误，请联系技术人员
+参数名错误或参数为空
+接口查询异常，请联系技术人员
+调用次数超过今日额度限制
+接口调用鉴权失败
+调用次数超过账户额度限制
+证件号未校验
+Appkey无效
+账户余额不足
+appkey被停用
+未添加IP白名单
+未授权调用该接口
+接口被停用等其他状态
+Page 10/11
+
+上海生腾数据科技有限公司
+
+110
+113
+
+账户已过期
+账户未激活
+
+Page 11/11
+
+

@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统主页</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fa; display: flex; height: 100vh; }
+        
+        .sidebar { width: 250px; background: #2c3e50; color: white; overflow-y: auto; box-shadow: 2px 0 5px rgba(0,0,0,0.1); flex-shrink: 0; }
+        .sidebar-header { padding: 20px; background: #1a252f; border-bottom: 1px solid #34495e; }
+        .sidebar-header h3 { margin: 0; font-size: 18px; }
+        
+        .menu-tree { padding: 10px 0; }
+        .menu-item.root-menu { display: none; font-size: 16px; } /* 默认隐藏，有权限再显示 */
+        .submenu-item { padding: 10px 20px; cursor: pointer; font-size: 16px; transition: all 0.3s; display: none; }
+        .submenu-item:hover { background: #34495e; }
+        .submenu-item.active { background: #3498db; color: white; }
+        .submenu { display: none; }
+        .submenu.show { display: block; }
+        .menu-toggle { transition: transform 0.3s; display: inline-block; }
+        .menu-item.root-menu.show .menu-toggle { transform: rotate(180deg); }
+
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .header { background: white; padding: 15px 25px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .header h2 { color: #2c3e50; margin: 0; }
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        .user-name { font-weight: bold; color: #2c3e50; }
+        .logout-btn { color: #3498db; cursor: pointer; text-decoration: none; font-weight: bold; }
+        
+        .content-area { flex: 1; padding: 25px; overflow-y: auto; }
+        .panel { background: white; border-radius: 8px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); min-height: 400px; }
+
+        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; transition: all 0.3s; font-size: 14px; }
+        .btn:disabled { background: #eee !important; color: #aaa !important; cursor: not-allowed; transform: none !important; opacity: 1 !important; }
+        .btn-add { background: #667eea; color: white; margin-bottom: 20px; }
+        .btn-edit { background: #e7f0ff; color: #007bff; margin-right: 5px; }
+        .btn-reset { background: #fff4e5; color: #ff9800; margin-right: 5px; }
+        .btn-del { background: #ffebeb; color: #dc3545; }
+        .btn-save { background: #667eea; color: white; }
+        .btn-cancel { background: #f5f5f5; color: #333; margin-right: 10px; }
+        .btn:hover { transform: translateY(-2px); opacity: 0.9; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 15px; border-bottom: 1px solid #eee; }
+        th { background: #fafafa; color: #666; font-weight: 600; font-size: 13px; }
+        tr:hover { background: #fcfcfc; }
+
+        /* Modal Styles */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .modal-content { background: white; width: 90%; max-width: 500px; margin: 30px auto; padding: 25px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); position: relative; max-height: calc(100vh - 60px); overflow-y: auto; }
+        .modal-header { margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: -25px; background: white; z-index: 1; }
+        .close-icon { cursor: pointer; font-size: 20px; color: #999; }
+        .close-icon:hover { color: #333; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 4px; color: #666; font-size: 13px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; }
+        .modal-footer { margin-top: 20px; text-align: right; border-top: 1px solid #eee; padding-top: 15px; position: sticky; bottom: -25px; background: white; z-index: 1; }
+    </style>
+</head>
+<body>
+    <!-- 左侧菜单树 -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3>系统菜单</h3>
+        </div>
+        <div class="menu-tree" id="main-menu-tree">
+            <!-- 系统管理 -->
+            <div class="menu-item root-menu" data-code="sys" onclick="toggleSubmenu('system-admin')">
+                <span>📋 系统管理</span>
+                <span class="menu-toggle">▼</span>
+            </div>
+            <div id="system-admin" class="submenu">
+                <div class="submenu-item" data-code="sys:user" onclick="loadPage('user-management', '用户管理控制台')">
+                    👤 用户管理控制台
+                </div>
+                <div class="submenu-item" data-code="sys:role" onclick="loadPage('role-management', '角色管理')">
+                    🔐 角色管理
+                </div>
+                <div class="submenu-item" data-code="sys:perm" onclick="loadPage('perm-management', '菜单与按钮权限管理')">
+                    🛡️ 菜单与按钮权限管理
+                </div>
+                <div class="submenu-item" data-code="sys:data" onclick="loadPage('data-permission', '数据权限')">
+                    📊 数据权限
+                </div>
+            </div>
+
+            <!-- 运维管理 (示例，暂无code对应权限) -->
+            <div class="menu-item root-menu" data-code="ops" onclick="toggleSubmenu('ops-management')">
+                <span>🛠️ 运维管理</span>
+                <span class="menu-toggle">▼</span>
+            </div>
+            <div id="ops-management" class="submenu">
+                <div class="submenu-item" data-code="ops:plan" onclick="loadPage('ops-plan', '运维方案管理')">📜 运维方案管理</div>
+                <div class="submenu-item" data-code="ops:task" onclick="loadPage('ops-task', '运维任务单')">🎫 运维任务单</div>
+                <div class="submenu-item" data-code="ops:config" onclick="loadPage('ops-config', '运维系统配置')">⚙️ 运维系统配置</div>
+                <div class="submenu-item" data-code="ops:followup" onclick="loadPage('ops-followup', '运维转开发跟进')">🏃 运维转开发跟进</div>
+                <div class="submenu-item" data-code="ops:report" onclick="loadPage('ops-report', '运维分析报表')">📊 运维分析报表</div>
+            </div>
+
+            <!-- 交互中心 -->
+            <div class="menu-item root-menu" data-code="int" onclick="toggleSubmenu('interaction-center')">
+                <span>🔄 交互中心</span>
+                <span class="menu-toggle">▼</span>
+            </div>
+            <div id="interaction-center" class="submenu">
+                <div class="submenu-item" data-code="int:mgmt" onclick="loadPage('int-mgmt', '交互系统管理')">🖥️ 交互系统管理</div>
+                <div class="submenu-item" data-code="int:api" onclick="loadPage('int-api', '接口管理')">🔌 接口管理</div>
+                <div class="submenu-item" data-code="int:log" onclick="loadPage('int-log', '交互日志')">📜 交互日志</div>
+                <div class="submenu-item" data-code="int:retry" onclick="loadPage('int-retry', '失败重推')">🔁 失败重推</div>
+            </div>
+
+            <!-- 企业认证评估 -->
+            <div class="menu-item root-menu" data-code="cert" onclick="toggleSubmenu('cert-management')">
+                <span>🏢 企业认证评估</span>
+                <span class="menu-toggle">▼</span>
+            </div>
+            <div id="cert-management" class="submenu">
+                <div class="submenu-item" data-code="cert:info" onclick="loadPage('cert-info', '企业原始信息')">📋 企业原始信息</div>
+                <div class="submenu-item" data-code="cert:report" onclick="loadPage('cert-report', '企业尽调报告')">📊 企业尽调报告</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="main-content">
+        <div class="header">
+            <h2 id="page-title">欢迎来到系统</h2>
+            <div class="user-info">
+                <span class="user-name" id="display-user-name">加载中...</span>
+                <a href="/" class="logout-btn" onclick="localStorage.clear()">退出登录</a>
+            </div>
+        </div>
+        <div class="content-area">
+            <div id="content-panel" class="panel">
+                <h3>欢迎使用管理系统</h3>
+                <p>请在左侧菜单选择功能模块。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户模态框 -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="userModalTitle">新建用户</h3>
+                <span class="close-icon" onclick="closeModal('userModal')">&times;</span>
+            </div>
+            <form id="userForm">
+                <input type="hidden" id="userId">
+                <div class="form-group">
+                    <label for="u_username">用户名</label>
+                    <input type="text" id="u_username" required>
+                </div>
+                <div class="form-group" id="pwdGroup">
+                    <label for="u_password">初始密码</label>
+                    <input type="password" id="u_password">
+                </div>
+                <div class="form-group">
+                    <label for="u_fullName">姓名</label>
+                    <input type="text" id="u_fullName">
+                </div>
+                <div class="form-group">
+                    <label for="u_phone">手机号</label>
+                    <input type="tel" id="u_phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="u_email">邮箱</label>
+                    <input type="email" id="u_email">
+                </div>
+                <div class="form-group">
+                    <label for="u_role">绑定角色 (多选) <span style="color:red">*</span></label>
+                    <div id="u_role_group" style="max-height: 100px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 4px; background: #fafafa; display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                        <!-- 动态加载角色复选框 -->
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="u_expiryDate">失效日期 <span style="color:red">*</span></label>
+                    <input type="date" id="u_expiryDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="u_verificationCode">验证码 (找回密码用) <span style="color:red">*</span></label>
+                    <input type="text" id="u_verificationCode" maxlength="6" placeholder="设置6位数字验证码" required>
+                </div>
+                <div class="form-group">
+                    <label for="u_isActive">状态</label>
+                    <select id="u_isActive">
+                        <option value="1">正常</option>
+                        <option value="0">禁用</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" onclick="closeModal('userModal')">取消</button>
+                    <button type="submit" class="btn btn-save">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 角色模态框 -->
+    <div id="roleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="roleModalTitle">新建角色</h3>
+                <span class="close-icon" onclick="closeModal('roleModal')">&times;</span>
+            </div>
+            <form id="roleForm">
+                <input type="hidden" id="roleId">
+                <div class="form-group">
+                    <label for="r_name">角色名称</label>
+                    <input type="text" id="r_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="r_description">角色描述</label>
+                    <textarea id="r_description" rows="3"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" onclick="closeModal('roleModal')">取消</button>
+                    <button type="submit" class="btn btn-save">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 权限关联角色模态框 -->
+    <div id="permRoleModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>权限关联角色</h3>
+                <span class="close-icon" onclick="closeModal('permRoleModal')">&times;</span>
+            </div>
+            <div class="form-group" style="margin-top: 15px; background: #f0f7ff; padding: 10px; border-radius: 4px; border: 1px solid #d0e4ff;">
+                <label style="color: #0056b3;">当前赋权对象 (共 <span id="selectedPermCount">0</span> 个权限点)：</label>
+                <div id="selectedPermList" style="max-height: 80px; overflow-y: auto; font-size: 13px; color: #555; margin-top: 5px; line-height: 1.6;">
+                    <!-- 动态加载权限名称 -->
+                </div>
+            </div>
+            <div class="form-group" style="display: flex; gap: 15px; margin-top: 15px;">
+                <div style="flex: 1; position: relative;">
+                    <label>筛选角色</label>
+                    <input type="text" id="roleSearchInput" placeholder="输入角色名称快速过滤..." 
+                           oninput="applyMatrixFilters()" 
+                           style="padding-left: 30px; border-color: #3498db;">
+                    <span style="position: absolute; left: 10px; top: 32px; color: #aaa;">🔍</span>
+                </div>
+                <div style="width: 150px;">
+                    <label>分配状态筛选</label>
+                    <select id="assignmentFilter" onchange="applyMatrixFilters()" style="border-color: #3498db;">
+                        <option value="all">全部映射</option>
+                        <option value="assigned">✅ 已分配记录</option>
+                        <option value="unassigned">⏳ 未分配记录</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>配置权限与角色的关联关系</label>
+                <div id="roleCheckboxGroup" style="max-height: 350px; overflow-y: auto; border: 1px solid #eee; border-radius: 4px; background: #fafafa;">
+                    <table style="width: 100%; border-collapse: collapse; background: white; font-size: 13px;">
+                        <thead style="position: sticky; top: 0; background: #f8f9fa; z-index: 10; border-bottom: 2px solid #eee;">
+                            <tr>
+                                <th style="padding: 10px; text-align: left; width: 40px;">选择</th>
+                                <th style="padding: 10px; text-align: left; width: 80px;">权限类型</th>
+                                <th style="padding: 10px; text-align: left;">权限名称</th>
+                                <th style="padding: 10px; text-align: left;">角色名称</th>
+                                <th style="padding: 10px; text-align: center; width: 80px;">只读否</th>
+                            </tr>
+                        </thead>
+                        <tbody id="permRoleMatrixBody">
+                            <!-- 动态加载矩阵行 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" onclick="closeModal('permRoleModal')">取消</button>
+                <button type="button" id="btn-assign-confirm" class="btn btn-save" onclick="savePermRoles('BIND')">确认对角色赋权</button>
+                <button type="button" id="btn-unassign-confirm" class="btn btn-edit" style="display:none;" onclick="savePermRoles('MODIFY')">修改角色赋权</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结果通知模态框 -->
+    <div id="resultModal" class="modal">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <div class="modal-header">
+                <h3>操作成功</h3>
+                <span class="close-icon" onclick="closeModal('resultModal')">&times;</span>
+            </div>
+            <div style="padding: 20px 0;">
+                <p id="resultMsg" style="color: #666; margin-bottom: 10px;"></p>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 4px; border: 1px dashed #ddd; margin: 15px 0;">
+                    <span id="resultValue" style="font-family: monospace; font-size: 20px; color: #e67e22; font-weight: bold; letter-spacing: 2px;"></span>
+                </div>
+                <button class="btn btn-save" onclick="copyResultValue()" style="width: 100%;">一键复制密码</button>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="closeModal('resultModal')" style="width: 100%; margin: 0;">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/auth';
+        let userPermissions = { menus: [], buttons: [] };
+        
+        function getAuthHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            };
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user) return window.location.href = '/';
+            document.getElementById('display-user-name').innerText = user.fullName || user.username;
+            await refreshUserPermissions();
+        });
+
+        // 刷新用户权限并渲染菜单
+        async function refreshUserPermissions() {
+            try {
+                const res = await fetch(`${API_BASE}/user-permissions`, { headers: getAuthHeaders() });
+                const result = await res.json();
+                
+                if (!res.ok) {
+                    console.error('获取权限失败:', result.message);
+                    if (res.status === 401 || res.status === 403) window.location.href = '/';
+                    return;
+                }
+
+                userPermissions = result;
+                if (!userPermissions.menus) userPermissions.menus = [];
+                if (!userPermissions.buttons) userPermissions.buttons = [];
+                
+                // 根据权限显示/隐藏菜单
+                const menuItems = document.querySelectorAll('.submenu-item');
+                const rootMenus = document.querySelectorAll('.menu-item.root-menu');
+                
+                let visibleRootCodes = new Set();
+
+                menuItems.forEach(item => {
+                    const code = item.getAttribute('data-code');
+                    const hasPerm = userPermissions.menus.some(m => m.code === code);
+                    if (hasPerm) {
+                        item.style.display = 'block';
+                        const rootCode = code.split(':')[0];
+                        visibleRootCodes.add(rootCode);
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+
+                rootMenus.forEach(root => {
+                    const code = root.getAttribute('data-code');
+                    // 只要有子菜单可见，或者本身就有这个根权限，就显示
+                    const hasRootPerm = userPermissions.menus.some(m => m.code === code);
+                    if (visibleRootCodes.has(code) || hasRootPerm) {
+                        root.style.display = 'flex';
+                    } else {
+                        root.style.display = 'none';
+                    }
+                });
+
+                // 如果没有任何权限，显示一个友好的提示
+                if (userPermissions.menus.length === 0) {
+                    document.getElementById('content-panel').innerHTML = `
+                        <div style="text-align:center;padding:50px;color:#999;">
+                            <h3>📭 暂无访问权限</h3>
+                            <p>您的账号尚未分配任何功能权限，请联系管理员配置后再试。</p>
+                            <button class="btn btn-save" style="margin-top:20px;" onclick="localStorage.clear(); window.location.href='/'">退出重新登录</button>
+                        </div>
+                    `;
+                }
+
+            } catch (e) { 
+                console.error('权限系统异常:', e);
+                alert('权限加载失败，请检查网络或重新登录');
+            }
+        }
+
+        // 检查按钮权限是否只读
+        function isButtonReadonly(btnCode) {
+            const btn = userPermissions.buttons.find(b => b.code === btnCode);
+            return btn ? btn.is_readonly === 1 : true; // 没有权限也视为只读（或干脆不显示）
+        }
+
+        function toggleSubmenu(id) {
+            const submenu = document.getElementById(id);
+            submenu.classList.toggle('show');
+            // 找到对应的一级菜单项，切换箭头旋转
+            const menuItem = submenu.previousElementSibling;
+            if (menuItem && menuItem.classList.contains('root-menu')) {
+                menuItem.classList.toggle('show');
+            }
+        }
+
+        async function loadPage(page, title) {
+            document.getElementById('page-title').textContent = title;
+            document.querySelectorAll('.submenu-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.submenu-item').classList.add('active');
+
+            if (page === 'user-management') {
+                await loadUserManagementPage();
+            } else if (page === 'role-management') {
+                await loadRoleManagementPage();
+            } else if (page === 'perm-management') {
+                await loadPermissionManagementPage();
+            } else if (page === 'data-permission') {
+                loadOpsPage('data-permission', '数据权限');
+            } else if (page.startsWith('ops-')) {
+                loadOpsPage(page, title);
+            } else if (page === 'int-api') {
+                await loadApiConfigPage();
+            } else if (page === 'int-log') {
+                await loadApiLogPage();
+            } else if (page.startsWith('int-')) {
+                loadInteractionPage(page, title);
+            } else if (page.startsWith('cert-')) {
+                await loadCertPage(page, title);
+            }
+        }
+
+        // --- 用户管理逻辑 ---
+        async function loadUserManagementPage() {
+            const panel = document.getElementById('content-panel');
+            panel.innerHTML = `
+                <button class="btn btn-add" id="btn-user-add" onclick="openUserModal()">+ 新建用户</button>
+                <table id="userTable">
+                    <thead>
+                        <tr>
+                            <th>用户名</th><th>姓名</th><th>手机号</th><th>角色</th><th>失效日期</th><th>状态</th><th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            `;
+            // 权限控制
+            document.getElementById('btn-user-add').disabled = isButtonReadonly('sys:user:add');
+            await loadUsers();
+            await refreshRoleOptions();
+        }
+
+        async function loadUsers() {
+            try {
+                const res = await fetch(`${API_BASE}/users`, { headers: getAuthHeaders() });
+                if (res.status === 401 || res.status === 403) return window.location.href = '/';
+                const users = await res.json();
+                const tbody = document.querySelector('#userTable tbody');
+                
+                const editDisabled = isButtonReadonly('sys:user:edit');
+                const delDisabled = isButtonReadonly('sys:user:del');
+
+                tbody.innerHTML = users.map(u => `
+                    <tr>
+                        <td>${u.username}</td>
+                        <td>${u.full_name || '-'}</td>
+                        <td>${u.phone}</td>
+                        <td>${(u.role_names || '未绑定').split(',').map(n => `<span style="background:#eef;padding:2px 5px;border-radius:3px;margin:2px;font-size:12px;">${n}</span>`).join('')}</td>
+                        <td>${u.expiry_date ? u.expiry_date.split('T')[0] : '永久'}</td>
+                        <td>${u.is_active ? '正常' : '禁用'}</td>
+                        <td>
+                            <button class="btn btn-edit" ${editDisabled?'disabled':''} onclick='editUser(${JSON.stringify(u)})'>编辑</button>
+                            <button class="btn btn-reset" ${editDisabled?'disabled':''} onclick="resetPassword(${u.id}, '${u.username}')">重置密码</button>
+                            <button class="btn btn-del" ${delDisabled?'disabled':''} onclick="deleteUser(${u.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) { alert('加载用户失败'); }
+        }
+
+        async function refreshRoleOptions() {
+            try {
+                const res = await fetch(`${API_BASE}/roles`, { headers: getAuthHeaders() });
+                const roles = await res.json();
+                const container = document.getElementById('u_role_group');
+                container.innerHTML = roles.map(r => `
+                    <label style="font-weight: normal; display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                        <input type="checkbox" name="u_role_cb" value="${r.id}" style="width: 14px; height: 14px;"> ${r.name}
+                    </label>
+                `).join('');
+            } catch (e) { console.error('加载角色选项失败'); }
+        }
+
+        function openUserModal() {
+            document.getElementById('userModalTitle').innerText = '新建用户';
+            document.getElementById('userForm').reset();
+            document.getElementById('userId').value = '';
+            document.getElementById('pwdGroup').style.display = 'block';
+            document.getElementById('u_username').disabled = false;
+            // 清除角色勾选
+            document.querySelectorAll('input[name="u_role_cb"]').forEach(cb => cb.checked = false);
+            document.getElementById('userModal').style.display = 'block';
+        }
+
+        function editUser(user) {
+            document.getElementById('userModalTitle').innerText = '编辑用户';
+            document.getElementById('userId').value = user.id;
+            document.getElementById('u_username').value = user.username;
+            document.getElementById('u_username').disabled = true;
+            document.getElementById('u_fullName').value = user.full_name || '';
+            document.getElementById('u_phone').value = user.phone;
+            document.getElementById('u_email').value = user.email || '';
+            
+            // 设置角色勾选
+            const roleIds = (user.role_ids || '').split(',').map(id => id.trim());
+            document.querySelectorAll('input[name="u_role_cb"]').forEach(cb => {
+                cb.checked = roleIds.includes(cb.value);
+            });
+
+            document.getElementById('u_expiryDate').value = user.expiry_date ? user.expiry_date.split('T')[0] : '';
+            document.getElementById('u_verificationCode').value = user.verification_code || ''; 
+            document.getElementById('u_isActive').value = user.is_active;
+            document.getElementById('pwdGroup').style.display = 'none';
+            document.getElementById('userModal').style.display = 'block';
+        }
+
+        document.getElementById('userForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('userId').value;
+            const isEdit = !!id;
+            
+            const roleIds = Array.from(document.querySelectorAll('input[name="u_role_cb"]:checked')).map(cb => parseInt(cb.value));
+            if (roleIds.length === 0) return alert('请至少选择一个角色');
+
+            const data = {
+                username: document.getElementById('u_username').value,
+                fullName: document.getElementById('u_fullName').value,
+                phone: document.getElementById('u_phone').value,
+                email: document.getElementById('u_email').value,
+                roleIds: roleIds,
+                expiryDate: document.getElementById('u_expiryDate').value,
+                verificationCode: document.getElementById('u_verificationCode').value,
+                isActive: parseInt(document.getElementById('u_isActive').value)
+            };
+            if (!isEdit) data.password = document.getElementById('u_password').value;
+
+            const url = isEdit ? `${API_BASE}/users/${id}` : `${API_BASE}/users`;
+            const method = isEdit ? 'PUT' : 'POST';
+
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (res.ok) { 
+                    alert(isEdit ? '更新用户成功' : '创建用户成功');
+                    closeModal('userModal'); 
+                    loadUsers(); 
+                } else {
+                    alert('操作失败：' + result.message);
+                }
+            } catch (e) { alert('操作失败'); }
+        });
+
+        async function deleteUser(id) {
+            if (id === 1) return alert('禁止删除管理员');
+            if (!confirm('确定删除吗？')) return;
+            try {
+                const res = await fetch(`${API_BASE}/users/${id}`, { method: 'DELETE', headers: getAuthHeaders() });
+                const result = await res.json();
+                alert(result.message);
+                loadUsers();
+            } catch (e) { alert('删除失败'); }
+        }
+
+        function generatePassword(length = 8) {
+            const charset = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789";
+            let res = "";
+            for (let i = 0; i < length; i++) res += charset.charAt(Math.floor(Math.random() * charset.length));
+            return res;
+        }
+
+        async function resetPassword(id, username) {
+            if (!confirm(`确定要重置用户 [${username}] 的密码吗？`)) return;
+            const newPassword = generatePassword(8);
+            try {
+                const res = await fetch(`${API_BASE}/users/${id}/reset-password`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ newPassword })
+                });
+                if (res.ok) {
+                    document.getElementById('resultMsg').innerText = `用户 [${username}] 的新密码为：`;
+                    document.getElementById('resultValue').innerText = newPassword;
+                    document.getElementById('resultModal').style.display = 'block';
+                } else {
+                    const result = await res.json();
+                    alert(result.message);
+                }
+            } catch (e) { alert('重置失败'); }
+        }
+
+        function copyResultValue() {
+            const val = document.getElementById('resultValue').innerText;
+            navigator.clipboard.writeText(val).then(() => {
+                const btn = event.currentTarget;
+                const oldText = btn.innerText;
+                btn.innerText = "✅ 已复制到剪贴板";
+                btn.style.background = "#2ecc71";
+                setTimeout(() => { btn.innerText = oldText; btn.style.background = ""; }, 2000);
+            });
+        }
+
+        // --- 角色管理逻辑 ---
+        async function loadRoleManagementPage() {
+            const panel = document.getElementById('content-panel');
+            panel.innerHTML = `
+                <button class="btn btn-add" id="btn-role-add" onclick="openRoleModal()">+ 新建角色</button>
+                <table id="roleTable">
+                    <thead><tr><th>角色名称</th><th>描述</th><th>创建时间</th><th>操作</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            `;
+            // 权限检查需根据实际定义的权限码
+            await loadRoles();
+        }
+
+        async function loadRoles() {
+            try {
+                const res = await fetch(`${API_BASE}/roles`, { headers: getAuthHeaders() });
+                const roles = await res.json();
+                const tbody = document.querySelector('#roleTable tbody');
+                tbody.innerHTML = roles.map(r => `
+                    <tr>
+                        <td>${r.name}</td>
+                        <td>${r.description || '-'}</td>
+                        <td>${r.created_at ? r.created_at.split('T')[0] : '-'}</td>
+                        <td>
+                            <button class="btn btn-edit" onclick='editRole(${JSON.stringify(r)})'>编辑</button>
+                            <button class="btn btn-del" onclick="deleteRole(${r.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) { alert('加载角色失败'); }
+        }
+
+        function openRoleModal() {
+            document.getElementById('roleModalTitle').innerText = '新建角色';
+            document.getElementById('roleForm').reset();
+            document.getElementById('roleId').value = '';
+            document.getElementById('roleModal').style.display = 'block';
+        }
+
+        function editRole(role) {
+            document.getElementById('roleModalTitle').innerText = '编辑角色';
+            document.getElementById('roleId').value = role.id;
+            document.getElementById('r_name').value = role.name;
+            document.getElementById('r_description').value = role.description || '';
+            document.getElementById('roleModal').style.display = 'block';
+        }
+
+        document.getElementById('roleForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('roleId').value;
+            const isEdit = !!id;
+            const data = { name: document.getElementById('r_name').value, description: document.getElementById('r_description').value };
+            const url = isEdit ? `${API_BASE}/roles/${id}` : `${API_BASE}/roles`;
+            const method = isEdit ? 'PUT' : 'POST';
+            try {
+                const res = await fetch(url, { method, headers: getAuthHeaders(), body: JSON.stringify(data) });
+                const result = await res.json();
+                alert(result.message);
+                if (res.ok) { closeModal('roleModal'); loadRoles(); }
+            } catch (e) { alert('操作失败'); }
+        });
+
+        async function deleteRole(id) {
+            if (!confirm('确定删除吗？')) return;
+            try {
+                const res = await fetch(`${API_BASE}/roles/${id}`, { method: 'DELETE', headers: getAuthHeaders() });
+                const result = await res.json();
+                alert(result.message);
+                loadRoles();
+            } catch (e) { alert('删除失败'); }
+        }
+
+        // --- 权限管理逻辑 ---
+        let selectedPermissionId = null;
+        let selectedPermissionType = null;
+
+        async function loadPermissionManagementPage() {
+            const panel = document.getElementById('content-panel');
+            panel.innerHTML = `
+                <div style="display: flex; gap: 20px; height: 100%; min-height: 500px;">
+                    <div style="flex: 1; border-right: 1px solid #eee; padding-right: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 2px solid #3498db; padding-bottom: 10px;">
+                            <h4 style="margin: 0; color: #2c3e50;">🛡️ 权限目录树</h4>
+                            <button class="btn btn-save" onclick="openPermRoleModal()" style="padding: 5px 12px; font-size: 12px;">权限关联角色</button>
+                        </div>
+                        <div id="permTree" style="background: #fff; border-radius: 4px; width: 100%;">
+                            <div style="padding: 10px 15px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f5f5f5;">
+                                <input type="checkbox" id="selectAllPerms" onclick="toggleAllPerms(this.checked)" style="width: 16px; height: 16px;"> 
+                                <span style="font-size: 14px; font-weight: bold; color: #333;">全选所有权限</span>
+                            </div>
+                            <div id="treeContent" style="padding: 5px 0;">构建中...</div>
+                        </div>
+                    </div>
+                    <div style="flex: 1.5; padding-left: 20px;">
+                        <h4 id="rightPanelTitle" style="color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-top: 0;">已选权限关联关系</h4>
+                        <div id="permRoleList" style="margin-top: 20px;">
+                            <div style="text-align: center; color: #999; padding-top: 50px;"><p>👈 请在左侧选择一个节点</p></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            await loadPermTree();
+        }
+
+        async function loadPermTree() {
+            try {
+                const res = await fetch(`${API_BASE}/permissions`, { headers: getAuthHeaders() });
+                const perms = await res.json();
+                document.getElementById('treeContent').innerHTML = renderTree(buildTree(perms));
+            } catch (e) { console.error('加载失败'); }
+        }
+
+        function buildTree(list) {
+            const map = {}, roots = [];
+            list.forEach(item => { item.children = []; map[item.id] = item; });
+            list.forEach(item => { if (item.parent_id) map[item.parent_id].children.push(item); else roots.push(item); });
+            return roots;
+        }
+
+        function renderTree(nodes) {
+            return `<ul class="perm-ul" style="list-style: none; padding-left: 25px; width: 100%;">` + 
+                nodes.map(node => `
+                    <li style="margin: 4px 0;">
+                        <div class="tree-node" id="perm-node-${node.id}" style="cursor: pointer; padding: 6px 15px; border-radius: 4px; display: flex; align-items: center; gap: 10px; transition: all 0.2s;">
+                            <span onclick="event.stopPropagation(); toggleFold(this)" style="width: 16px; display: flex; justify-content: center; cursor: pointer; color: #999; font-size: 10px;">${node.children.length ? '▼' : ''}</span>
+                            <input type="checkbox" class="perm-checkbox" value="${node.id}" data-name="${node.name}" data-type="${node.type}" onclick="event.stopPropagation(); toggleSubPerms(this)" style="width: 16px; height: 16px;">
+                            <div onclick="selectPermission(${node.id}, '${node.name}', '${node.type}')" style="display: flex; align-items: center; gap: 8px; white-space: nowrap;">
+                                <span>${node.type === 'menu' ? '📁' : '⚡'}</span>
+                                <span style="font-size: 14px; color: #333;">${node.name}</span>
+                                <span style="color: #bbb; font-size: 11px; background: #f8f9fa; padding: 1px 5px; border-radius: 3px;">${node.type === 'menu' ? '菜单' : '按钮'}</span>
+                            </div>
+                        </div>
+                        ${node.children.length ? renderTree(node.children) : ''}
+                    </li>
+                `).join('') + `</ul>`;
+        }
+
+        function toggleFold(span) {
+            const li = span.closest('li');
+            const subUl = li.querySelector('.perm-ul');
+            if (subUl) {
+                const isHidden = subUl.style.display === 'none';
+                subUl.style.display = isHidden ? 'block' : 'none';
+                span.innerText = isHidden ? '▼' : '▶';
+            }
+        }
+
+        function toggleAllPerms(checked) { document.querySelectorAll('.perm-checkbox').forEach(cb => cb.checked = checked); }
+        function toggleSubPerms(cb) { cb.closest('li').querySelectorAll('ul .perm-checkbox').forEach(sub => sub.checked = cb.checked); }
+
+        async function selectPermission(id, name, type) {
+            selectedPermissionId = id;
+            selectedPermissionType = type;
+            document.querySelectorAll('.tree-node').forEach(el => { el.style.background = 'transparent'; el.style.fontWeight = 'normal'; });
+            const activeNode = document.getElementById(`perm-node-${id}`);
+            activeNode.style.background = '#e7f0ff'; activeNode.style.fontWeight = 'bold';
+            document.getElementById('rightPanelTitle').innerHTML = `已选权限：<span style="color: #3498db;">${name}</span>`;
+            
+            try {
+                const res = await fetch(`${API_BASE}/permissions/${id}/roles`, { headers: getAuthHeaders() });
+                const roles = await res.json();
+                const container = document.getElementById('permRoleList');
+                if (roles.length === 0) {
+                    container.innerHTML = `<div style="background: #fff9f0; border-left: 4px solid #ff9800; padding: 15px; color: #856404;">未关联任何角色</div>`;
+                    return;
+                }
+                container.innerHTML = roles.map(role => `
+                    <div style="border: 1px solid #eee; border-radius: 6px; margin-bottom: 12px;">
+                        <div onclick="const content = this.nextElementSibling; content.style.display = content.style.display === 'none' ? 'block' : 'none';" 
+                             style="background: #fdfdfd; padding: 12px 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                            <span><b>🔐 ${role.name}</b> ${role.is_readonly?'<span style="color: #ff9800; font-size: 11px;">[只读]</span>':''}</span>
+                            <span class="arrow" style="color: #3498db;">▶</span>
+                        </div>
+                        <div style="padding: 15px; display: none; background: #fff; border-top: 1px solid #f5f5f5;">
+                            <div style="font-size: 12px; color: #999;">关联用户：</div>
+                            ${role.users.length ? 
+                                `<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;">` + 
+                                role.users.map(u => `<div style="background: #f8f9fa; padding: 6px 10px; border-radius: 4px; font-size: 13px;">👤 ${u.full_name || u.username}</div>`).join('') + `</div>`
+                                : '<div style="color: #ccc;">暂无用户</div>'
+                            }
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) { console.error('详情加载失败'); }
+        }
+
+        function applyMatrixFilters() {
+            const query = document.getElementById('roleSearchInput').value.toLowerCase();
+            const status = document.getElementById('assignmentFilter').value;
+            const rows = document.querySelectorAll('#permRoleMatrixBody tr.role-item');
+            
+            // 根据状态控制按钮显示
+            if (status === 'assigned') {
+                document.getElementById('btn-assign-confirm').style.display = 'none';
+                document.getElementById('btn-unassign-confirm').style.display = 'inline-block';
+            } else {
+                document.getElementById('btn-assign-confirm').style.display = 'inline-block';
+                document.getElementById('btn-unassign-confirm').style.display = 'none';
+            }
+
+            rows.forEach(row => {
+                const roleName = row.getAttribute('data-role-name').toLowerCase();
+                const isAssigned = row.getAttribute('data-assigned') === 'true';
+                
+                const nameMatch = roleName.includes(query);
+                const statusMatch = status === 'all' || 
+                                   (status === 'assigned' && isAssigned) || 
+                                   (status === 'unassigned' && !isAssigned);
+                
+                row.style.display = (nameMatch && statusMatch) ? 'table-row' : 'none';
+            });
+        }
+
+        async function openPermRoleModal() {
+            const checkedCbs = Array.from(document.querySelectorAll('.perm-checkbox:checked'));
+            if (checkedCbs.length === 0) return alert('请勾选权限点');
+            
+            const selectedPerms = checkedCbs.map(cb => ({
+                id: parseInt(cb.value),
+                name: cb.getAttribute('data-name'),
+                type: cb.getAttribute('data-type')
+            }));
+            
+            document.getElementById('selectedPermCount').innerText = selectedPerms.length;
+            document.getElementById('selectedPermList').innerHTML = selectedPerms.map(p => 
+                `<span style="display: inline-block; background: #fff; padding: 2px 8px; border-radius: 3px; margin: 2px; border: 1px solid #d0e4ff;">${p.name}</span>`
+            ).join('');
+            document.getElementById('roleSearchInput').value = ''; 
+            document.getElementById('assignmentFilter').value = 'unassigned';
+
+            try {
+                const rolesRes = await fetch(`${API_BASE}/roles`, { headers: getAuthHeaders() });
+                let allRoles = await rolesRes.json();
+                allRoles = allRoles.filter(r => r.name !== '系统管理员');
+
+                const mappingRes = await fetch(`${API_BASE}/permissions/role-mapping`, { 
+                    method: 'POST', 
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ roleIds: allRoles.map(r => r.id) })
+                });
+                const rolePermMap = await mappingRes.json(); 
+
+                const matrixBody = document.getElementById('permRoleMatrixBody');
+                let html = '';
+                
+                allRoles.forEach(role => {
+                    const hasPermIds = rolePermMap[role.id] || [];
+                    selectedPerms.forEach(perm => {
+                        const isAssigned = hasPermIds.includes(perm.id);
+                        html += `
+                            <tr class="role-item" data-role-name="${role.name}" data-assigned="${isAssigned}" style="border-bottom: 1px solid #f5f5f5;">
+                                <td style="padding: 10px; text-align: center;">
+                                    <input type="checkbox" name="matrix-assign" 
+                                           data-perm-id="${perm.id}" data-role-id="${role.id}" 
+                                           ${isAssigned ? 'checked' : ''} 
+                                           style="width: 16px; height: 16px;">
+                                </td>
+                                <td style="padding: 10px;">
+                                    <span style="padding: 2px 6px; border-radius: 3px; font-size: 11px; background: ${perm.type === 'menu' ? '#e7f0ff' : '#fff4e5'}; color: ${perm.type === 'menu' ? '#3498db' : '#ff9800'}; border: 1px solid ${perm.type === 'menu' ? '#d0e4ff' : '#ffe5d0'};">
+                                        ${perm.type === 'menu' ? '📁 菜单' : '⚡ 按钮'}
+                                    </span>
+                                </td>
+                                <td style="padding: 10px; color: #555;">${perm.name}</td>
+                                <td style="padding: 10px; font-weight: 500; color: #333;">🔐 ${role.name} ${isAssigned ? '<small style="color:#2ecc71;">(已拥)</small>' : ''}</td>
+                                <td style="padding: 10px; text-align: center;">
+                                    ${perm.type === 'button' ? `<input type="checkbox" name="matrix-readonly" style="width: 16px; height: 16px;">` : '-'}
+                                </td>
+                            </tr>
+                        `;
+                    });
+                });
+
+                matrixBody.innerHTML = html;
+                applyMatrixFilters();
+                document.getElementById('permRoleModal').style.display = 'block';
+            } catch (e) { console.error('构建矩阵失败', e); }
+        }
+
+        async function savePermRoles(type) {
+            const rows = Array.from(document.querySelectorAll('#permRoleMatrixBody tr')).filter(tr => {
+                const cb = tr.querySelector('input[name="matrix-assign"]');
+                return cb && cb.checked;
+            });
+
+            if (rows.length === 0 && type !== 'MODIFY') {
+                return alert('请至少勾选一行关联关系');
+            }
+
+            const assignments = rows.map(tr => {
+                const assignCb = tr.querySelector('input[name="matrix-assign"]');
+                const readonlyCb = tr.querySelector('input[name="matrix-readonly"]');
+                return {
+                    permId: parseInt(assignCb.getAttribute('data-perm-id')),
+                    roleId: parseInt(assignCb.getAttribute('data-role-id')),
+                    isReadonly: readonlyCb ? readonlyCb.checked : false
+                };
+            });
+
+            let toUnassign = [];
+            if (type === 'MODIFY') {
+                const allRows = Array.from(document.querySelectorAll('#permRoleMatrixBody tr.role-item'));
+                toUnassign = allRows.filter(tr => {
+                    const cb = tr.querySelector('input[name="matrix-assign"]');
+                    const wasAssigned = tr.getAttribute('data-assigned') === 'true';
+                    return wasAssigned && !cb.checked;
+                }).map(tr => {
+                    const assignCb = tr.querySelector('input[name="matrix-assign"]');
+                    return {
+                        permId: parseInt(assignCb.getAttribute('data-perm-id')),
+                        roleId: parseInt(assignCb.getAttribute('data-role-id'))
+                    };
+                });
+            }
+
+            try {
+                const operations = [];
+                
+                if (assignments.length > 0) {
+                    operations.push(
+                        fetch(`${API_BASE}/permissions/matrix-assign`, {
+                            method: 'POST',
+                            headers: getAuthHeaders(),
+                            body: JSON.stringify({ assignments })
+                        })
+                    );
+                }
+                
+                if (toUnassign.length > 0) {
+                    operations.push(
+                        fetch(`${API_BASE}/permissions/matrix-unassign`, {
+                            method: 'POST',
+                            headers: getAuthHeaders(),
+                            body: JSON.stringify({ assignments: toUnassign })
+                        })
+                    );
+                }
+
+                if (operations.length === 0 && type === 'MODIFY') {
+                    alert('没有修改');
+                    return;
+                }
+
+                const results = await Promise.all(operations);
+                const allOk = results.every(res => res.ok);
+                
+                if (allOk) {
+                    const msg = type === 'BIND' ? '关联保存成功' : '修改保存成功';
+                    alert(msg);
+                    closeModal('permRoleModal');
+                    refreshUserPermissions();
+                    if (selectedPermissionId) {
+                        const nameNode = document.getElementById(`perm-node-${selectedPermissionId}`).querySelector('span:nth-child(3)');
+                        selectPermission(selectedPermissionId, nameNode.innerText, selectedPermissionType);
+                    }
+                } else {
+                    alert('操作失败');
+                }
+            } catch (e) { alert('网络错误'); }
+        }
+
+        function loadOpsPage(page, title) {
+            document.getElementById('content-panel').innerHTML = `<div style="text-align:center;padding:50px;"><h1 style="color:#ccc;">🛠️</h1><h3>${title} 模块开发中...</h3></div>`;
+        }
+        function loadInteractionPage(page, title) {
+            document.getElementById('content-panel').innerHTML = `<div style="text-align:center;padding:50px;"><h1 style="color:#3498db;">🔄</h1><h3>${title} 模块开发中...</h3></div>`;
+        }
+        // 接口配置管理页面
+        async function loadApiConfigPage() {
+            const panel = document.getElementById('content-panel');
+            panel.innerHTML = `
+                <button class="btn btn-add" onclick="openApiConfigModal()">+ 新增接口配置</button>
+                <table id="apiConfigTable">
+                    <thead>
+                        <tr><th>接口代码</th><th>接口名称</th><th>分类</th><th>请求方法</th><th>状态</th><th>操作</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            `;
+            await loadApiConfigs();
+        }
+
+        async function loadApiConfigs() {
+            try {
+                const res = await fetch(`${API_BASE.replace('/auth', '/apiconfig')}/configs`, { headers: getAuthHeaders() });
+                if (!res.ok) throw new Error('获取失败');
+                const configs = await res.json();
+                const tbody = document.querySelector('#apiConfigTable tbody');
+                tbody.innerHTML = configs.map(c => `
+                    <tr>
+                        <td>${c.api_code}</td>
+                        <td>${c.api_name}</td>
+                        <td>${c.api_category || '-'}</td>
+                        <td>${c.method}</td>
+                        <td>${c.is_active ? '✅ 启用' : '❌ 禁用'}</td>
+                        <td>
+                            <button class="btn btn-edit" onclick='editApiConfig(${JSON.stringify(c)})'>编辑</button>
+                            <button class="btn btn-del" onclick="deleteApiConfig(${c.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) { alert('加载接口配置失败'); }
+        }
+
+        function openApiConfigModal(config = null) {
+            const isEdit = !!config;
+            // 先移除已存在的模态框，避免重复创建
+            const existingModal = document.getElementById('apiConfigModal');
+            if (existingModal) existingModal.remove();
+            
+            document.getElementById('content-panel').insertAdjacentHTML('beforeend', `
+                <div id="apiConfigModal" class="modal" style="display:block;">
+                    <div class="modal-content" style="max-width:600px;">
+                        <div class="modal-header">
+                            <h3>${isEdit ? '编辑' : '新增'}接口配置</h3>
+                            <span class="close-icon" onclick="closeModal('apiConfigModal')">&times;</span>
+                        </div>
+                        <form id="apiConfigForm">
+                            <input type="hidden" id="apiConfigId" value="${config?.id || ''}">
+                            <div class="form-group"><label>接口代码</label><input type="text" id="ac_api_code" value="${config?.api_code || ''}" required></div>
+                            <div class="form-group"><label>接口名称</label><input type="text" id="ac_api_name" value="${config?.api_name || ''}" required></div>
+                            <div class="form-group"><label>分类</label><input type="text" id="ac_api_category" value="${config?.api_category || ''}"></div>
+                            <div class="form-group"><label>基础URL</label><input type="text" id="ac_base_url" value="${config?.base_url || ''}" required></div>
+                            <div class="form-group"><label>接口路径</label><input type="text" id="ac_endpoint" value="${config?.endpoint || ''}" required></div>
+                            <div class="form-group"><label>请求方法</label><select id="ac_method"><option value="GET" ${config?.method==='GET'?'selected':''}>GET</option><option value="POST" ${config?.method==='POST'?'selected':''}>POST</option></select></div>
+                            <div class="form-group"><label>AppKey</label><input type="text" id="ac_app_key" value="${config?.app_key || ''}"></div>
+                            <div class="form-group"><label>AppSecret</label><input type="text" id="ac_app_secret" value="${config?.app_secret || ''}"></div>
+                            <div class="form-group"><label>描述</label><textarea id="ac_description">${config?.description || ''}</textarea></div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-cancel" onclick="closeModal('apiConfigModal')">取消</button>
+                                <button type="submit" class="btn btn-save">保存</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `);
+            document.getElementById('apiConfigForm').addEventListener('submit', saveApiConfig);
+        }
+
+        async function saveApiConfig(e) {
+            e.preventDefault();
+            const id = document.getElementById('apiConfigId').value;
+            const data = {
+                api_code: document.getElementById('ac_api_code').value,
+                api_name: document.getElementById('ac_api_name').value,
+                api_category: document.getElementById('ac_api_category').value,
+                base_url: document.getElementById('ac_base_url').value,
+                endpoint: document.getElementById('ac_endpoint').value,
+                method: document.getElementById('ac_method').value,
+                app_key: document.getElementById('ac_app_key').value,
+                app_secret: document.getElementById('ac_app_secret').value,
+                description: document.getElementById('ac_description').value
+            };
+            try {
+                const url = id ? `${API_BASE.replace('/auth', '/apiconfig')}/configs/${id}` : `${API_BASE.replace('/auth', '/apiconfig')}/configs`;
+                const method = id ? 'PUT' : 'POST';
+                const res = await fetch(url, { method, headers: getAuthHeaders(), body: JSON.stringify(data) });
+                if (res.ok) { closeModal('apiConfigModal'); loadApiConfigs(); alert('保存成功'); }
+                else alert('保存失败');
+            } catch (e) { alert('保存失败'); }
+        }
+
+        async function deleteApiConfig(id) {
+            if (!confirm('确定删除吗？')) return;
+            try {
+                const res = await fetch(`${API_BASE.replace('/auth', '/apiconfig')}/configs/${id}`, { method: 'DELETE', headers: getAuthHeaders() });
+                if (res.ok) { loadApiConfigs(); alert('删除成功'); }
+            } catch (e) { alert('删除失败'); }
+        }
+
+        // 编辑接口配置
+        function editApiConfig(config) {
+            openApiConfigModal(config);
+        }
+
+        // 接口调用日志页面
+        async function loadApiLogPage() {
+            const panel = document.getElementById('content-panel');
+            panel.innerHTML = `
+                <div style="margin-bottom:16px;">
+                    <h3 style="margin:0 0 12px;">📜 交互日志</h3>
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:#f8f9fa;padding:12px;border-radius:6px;border:1px solid #e0e0e0;">
+                        <div>
+                            <label style="font-size:12px;color:#666;display:block;margin-bottom:4px;">接口名称/代码</label>
+                            <input id="log_keyword" type="text" placeholder="搜索接口名称或代码" style="width:160px;padding:6px 8px;border:1px solid #ddd;border-radius:4px;font-size:13px;">
+                        </div>
+                        <div>
+                            <label style="font-size:12px;color:#666;display:block;margin-bottom:4px;">状态码</label>
+                            <select id="log_status" style="width:110px;padding:6px 8px;border:1px solid #ddd;border-radius:4px;font-size:13px;">
+                                <option value="">全部</option>
+                                <option value="200">200 成功</option>
+                                <option value="ERROR">ERROR 失败</option>
+                                <option value="201">201 无结果</option>
+                                <option value="208">208 参数有误</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size:12px;color:#666;display:block;margin-bottom:4px;">开始日期</label>
+                            <input id="log_date_start" type="date" style="padding:6px 8px;border:1px solid #ddd;border-radius:4px;font-size:13px;">
+                        </div>
+                        <div>
+                            <label style="font-size:12px;color:#666;display:block;margin-bottom:4px;">结束日期</label>
+                            <input id="log_date_end" type="date" style="padding:6px 8px;border:1px solid #ddd;border-radius:4px;font-size:13px;">
+                        </div>
+                        <div>
+                            <label style="font-size:12px;color:#666;display:block;margin-bottom:4px;">显示条数</label>
+                            <select id="log_limit" style="width:80px;padding:6px 8px;border:1px solid #ddd;border-radius:4px;font-size:13px;">
+                                <option value="50">50条</option>
+                                <option value="100" selected>100条</option>
+                                <option value="200">200条</option>
+                                <option value="500">500条</option>
+                            </select>
+                        </div>
+                        <div style="display:flex;gap:8px;">
+                            <button class="btn btn-save" onclick="searchLogs()" style="padding:7px 16px;">🔍 查询</button>
+                            <button class="btn btn-cancel" onclick="resetLogFilter()" style="padding:7px 12px;">重置</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="logStats" style="font-size:12px;color:#666;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">
+                    <span id="logStatsText"></span>
+                    <button id="batchDelBtn" onclick="batchDeleteLogs()" style="display:none;padding:5px 12px;background:#dc3545;color:#fff;border:none;border-radius:4px;font-size:12px;cursor:pointer;">🗑 删除已选(<span id="selectedCount">0</span>条)</button>
+                </div>
+                <div style="overflow-x:auto;">
+                <table id="apiLogTable" style="width:100%;border-collapse:collapse;font-size:13px;">
+                    <thead>
+                        <tr style="background:#f0f0f0;">
+                            <th style="padding:8px 10px;text-align:center;border:1px solid #ddd;width:36px;"><input type="checkbox" id="logSelectAll" onchange="toggleAllLogs(this)" title="全选"></th>
+                            <th style="padding:8px 10px;text-align:left;border:1px solid #ddd;width:40px;">ID</th>
+                            <th style="padding:8px 10px;text-align:left;border:1px solid #ddd;">接口名称</th>
+                            <th style="padding:8px 10px;text-align:left;border:1px solid #ddd;width:80px;">状态码</th>
+                            <th style="padding:8px 10px;text-align:left;border:1px solid #ddd;">状态消息</th>
+                            <th style="padding:8px 10px;text-align:left;border:1px solid #ddd;width:80px;">耗时(ms)</th>
+                            <th style="padding:8px 10px;text-align:left;border:1px solid #ddd;width:150px;">调用时间</th>
+                            <th style="padding:8px 10px;text-align:center;border:1px solid #ddd;width:110px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="apiLogTbody"><tr><td colspan="8" style="text-align:center;padding:30px;color:#aaa;">点击查询加载数据</td></tr></tbody>
+                </table>
+                </div>
+            `;
+        }
+
+        async function searchLogs() {
+            const keyword = document.getElementById('log_keyword')?.value || '';
+            const status_code = document.getElementById('log_status')?.value || '';
+            const date_start = document.getElementById('log_date_start')?.value || '';
+            const date_end = document.getElementById('log_date_end')?.value || '';
+            const limit = document.getElementById('log_limit')?.value || '100';
+
+            const params = new URLSearchParams();
+            if (keyword) params.append('keyword', keyword);
+            if (status_code) params.append('status_code', status_code);
+            if (date_start) params.append('date_start', date_start);
+            if (date_end) params.append('date_end', date_end);
+            params.append('limit', limit);
+
+            const tbody = document.getElementById('apiLogTbody');
+            if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#aaa;">⏳ 加载中...</td></tr>';
+
+            try {
+                const res = await fetch(`${API_BASE.replace('/auth', '/apiconfig')}/logs?${params.toString()}`, { headers: getAuthHeaders() });
+                const logs = await res.json();
+
+                const statsEl = document.getElementById('logStatsText');
+                if (statsEl) statsEl.textContent = `共 ${logs.length} 条记录`;
+
+                if (!tbody) return;
+                if (!logs.length) {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#aaa;">暂无数据</td></tr>';
+                    return;
+                }
+
+                // 重置全选状态
+                const selAll = document.getElementById('logSelectAll');
+                if (selAll) selAll.checked = false;
+                const batchBtn = document.getElementById('batchDelBtn');
+                if (batchBtn) batchBtn.style.display = 'none';
+
+                tbody.innerHTML = logs.map(l => {
+                    const sc = l.status_code || '-';
+                    let scColor = '#333';
+                    if (sc === '200' || sc === '201') scColor = '#28a745';
+                    else if (sc === 'ERROR') scColor = '#dc3545';
+                    else if (sc && sc !== '-') scColor = '#e67e22';
+                    const time = l.created_at ? new Date(l.created_at).toLocaleString() : '-';
+                    const exec = l.execution_time != null ? l.execution_time + 'ms' : '-';
+                    return `<tr style="border-bottom:1px solid #f0f0f0;">
+                        <td style="padding:7px 10px;border:1px solid #eee;text-align:center;"><input type="checkbox" class="log-checkbox" value="${l.id}" onchange="updateLogSelection()"></td>
+                        <td style="padding:7px 10px;border:1px solid #eee;color:#999;">${l.id}</td>
+                        <td style="padding:7px 10px;border:1px solid #eee;">${l.api_name || l.api_code || '-'}</td>
+                        <td style="padding:7px 10px;border:1px solid #eee;"><span style="color:${scColor};font-weight:bold;">${sc}</span></td>
+                        <td style="padding:7px 10px;border:1px solid #eee;color:#555;">${l.status_message || (l.error_message ? '<span style="color:#dc3545;">' + l.error_message.substring(0,60) + '</span>' : '-')}</td>
+                        <td style="padding:7px 10px;border:1px solid #eee;text-align:right;">${exec}</td>
+                        <td style="padding:7px 10px;border:1px solid #eee;color:#666;">${time}</td>
+                        <td style="padding:7px 10px;border:1px solid #eee;text-align:center;">
+                            <button class="btn btn-edit" onclick="viewLogDetail(${l.id})" style="padding:3px 8px;font-size:12px;">详情</button>
+                            <button class="btn btn-del" onclick="deleteLog(${l.id})" style="padding:3px 8px;font-size:12px;">删除</button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            } catch (e) {
+                const tbody2 = document.getElementById('apiLogTbody');
+                if (tbody2) tbody2.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#dc3545;">加载失败：' + e.message + '</td></tr>';
+            }
+        }
+
+        function resetLogFilter() {
+            const ids = ['log_keyword', 'log_status', 'log_date_start', 'log_date_end'];
+            ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            const limit = document.getElementById('log_limit'); if (limit) limit.value = '100';
+        }
+
+        async function viewLogDetail(logId) {
+            try {
+                const res = await fetch(`${API_BASE.replace('/auth', '/apiconfig')}/logs/${logId}`, { headers: getAuthHeaders() });
+                if (!res.ok) return alert('获取日志详情失败');
+                const log = await res.json();
+
+                // 格式化 JSON
+                function fmtJson(str) {
+                    if (!str) return '<span style="color:#aaa;">（无数据）</span>';
+                    try {
+                        const obj = typeof str === 'string' ? JSON.parse(str) : str;
+                        return JSON.stringify(obj, null, 2).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                    } catch(e) {
+                        return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                    }
+                }
+
+                const sc = log.status_code || '-';
+                let scColor = '#333';
+                if (sc === '200' || sc === '201') scColor = '#28a745';
+                else if (sc === 'ERROR') scColor = '#dc3545';
+                else if (sc !== '-') scColor = '#e67e22';
+
+                const existingModal = document.getElementById('logDetailModal');
+                if (existingModal) existingModal.remove();
+
+                document.getElementById('content-panel').insertAdjacentHTML('beforeend', `
+                    <div id="logDetailModal" class="modal" style="display:block;z-index:2000;">
+                        <div class="modal-content" style="max-width:860px;max-height:90vh;overflow-y:auto;">
+                            <div class="modal-header">
+                                <h3>日志详情 #${log.id} - ${log.api_name || log.api_code}</h3>
+                                <span class="close-icon" onclick="closeModal('logDetailModal')">&times;</span>
+                            </div>
+                            <div style="padding:15px;">
+                                <!-- 基本信息 -->
+                                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;font-size:13px;background:#f8f9fa;padding:12px;border-radius:6px;">
+                                    <div><strong>接口代码：</strong>${log.api_code||'-'}</div>
+                                    <div><strong>状态码：</strong><span style="color:${scColor};font-weight:bold;">${sc}</span></div>
+                                    <div><strong>状态消息：</strong>${log.status_message||'-'}</div>
+                                    <div><strong>执行耗时：</strong>${log.execution_time!=null ? log.execution_time+'ms' : '-'}</div>
+                                    <div><strong>调用时间：</strong>${log.created_at ? new Date(log.created_at).toLocaleString() : '-'}</div>
+                                    <div><strong>接口地址：</strong><span style="font-size:11px;color:#666;">${(log.base_url||'')+(log.endpoint||'')}</span></div>
+                                </div>
+                                ${log.error_message ? `<div style="background:#fff5f5;border:1px solid #f5c6cb;padding:10px;border-radius:4px;margin-bottom:12px;color:#dc3545;font-size:13px;"><strong>错误信息：</strong>${log.error_message}</div>` : ''}
+                                <!-- 请求报文 -->
+                                <div style="margin-bottom:14px;">
+                                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                                        <strong style="font-size:13px;">📤 请求报文（request_params）</strong>
+                                        <button onclick="copyText('reqPayload')" style="font-size:11px;padding:2px 8px;border:1px solid #ddd;border-radius:3px;background:#fff;cursor:pointer;">复制</button>
+                                    </div>
+                                    <pre id="reqPayload" style="background:#1e1e1e;color:#d4d4d4;padding:12px;border-radius:6px;font-size:12px;overflow-x:auto;max-height:220px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;">${fmtJson(log.request_params)}</pre>
+                                </div>
+                                <!-- 响应报文 -->
+                                <div>
+                                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                                        <strong style="font-size:13px;">📥 响应报文（response_data）</strong>
+                                        <button onclick="copyText('respPayload')" style="font-size:11px;padding:2px 8px;border:1px solid #ddd;border-radius:3px;background:#fff;cursor:pointer;">复制</button>
+                                    </div>
+                                    <pre id="respPayload" style="background:#1e1e1e;color:#d4d4d4;padding:12px;border-radius:6px;font-size:12px;overflow-x:auto;max-height:320px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;">${fmtJson(log.response_data)}</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `);
+            } catch (e) { alert('获取日志详情失败：' + e.message); }
+        }
+
+        function copyText(preId) {
+            const el = document.getElementById(preId);
+            if (!el) return;
+            navigator.clipboard.writeText(el.innerText).then(() => alert('已复制到剪贴板')).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = el.innerText;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                alert('已复制到剪贴板');
+            });
+        }
+
+        // 删除单条日志
+        async function deleteLog(logId) {
+            if (!confirm('确定要删除这条日志吗？此操作不可恢复。')) return;
+            try {
+                const res = await fetch(`${API_BASE.replace('/auth', '/apiconfig')}/logs/${logId}`, {
+                    method: 'DELETE', headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    // 移除该行
+                    const row = document.querySelector(`.log-checkbox[value="${logId}"]`)?.closest('tr');
+                    if (row) row.remove();
+                    // 更新计数
+                    const statsEl = document.getElementById('logStatsText');
+                    if (statsEl) {
+                        const match = statsEl.textContent.match(/\d+/);
+                        if (match) statsEl.textContent = `共 ${parseInt(match[0]) - 1} 条记录`;
+                    }
+                    updateLogSelection();
+                } else {
+                    alert('删除失败：' + data.message);
+                }
+            } catch (e) { alert('删除失败：' + e.message); }
+        }
+
+        // 更新已选数量显示
+        function updateLogSelection() {
+            const checked = document.querySelectorAll('.log-checkbox:checked');
+            const all = document.querySelectorAll('.log-checkbox');
+            const countEl = document.getElementById('selectedCount');
+            const batchBtn = document.getElementById('batchDelBtn');
+            const selAll = document.getElementById('logSelectAll');
+            if (countEl) countEl.textContent = checked.length;
+            if (batchBtn) batchBtn.style.display = checked.length > 0 ? 'inline-block' : 'none';
+            if (selAll) selAll.checked = all.length > 0 && checked.length === all.length;
+        }
+
+        // 全选/取消全选
+        function toggleAllLogs(cb) {
+            document.querySelectorAll('.log-checkbox').forEach(el => el.checked = cb.checked);
+            updateLogSelection();
+        }
+
+        // 批量删除
+        async function batchDeleteLogs() {
+            const ids = Array.from(document.querySelectorAll('.log-checkbox:checked')).map(el => parseInt(el.value));
+            if (ids.length === 0) return;
+            if (!confirm(`确定要删除选中的 ${ids.length} 条日志吗？此操作不可恢复。`)) return;
+            try {
+                const res = await fetch(`${API_BASE.replace('/auth', '/apiconfig')}/logs`, {
+                    method: 'DELETE',
+                    headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ids })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert(data.message);
+                    searchLogs(); // 刷新列表
+                } else {
+                    alert('删除失败：' + data.message);
+                }
+            } catch (e) { alert('删除失败：' + e.message); }
+        }
+
+        // 企业原始信息页面
+        async function loadCertPage(page, title) {
+            const panel = document.getElementById('content-panel');
+            if (page === 'cert-info') {
+                panel.innerHTML = `
+                    <div style="margin-bottom:20px;">
+                        <button class="btn btn-add" onclick="openEnterpriseModal()">+ 新增企业</button>
+                        <button class="btn btn-save" onclick="openApiCallModal()">🔌 调用接口获取</button>
+                    </div>
+                    <table id="enterpriseTable">
+                        <thead><tr><th>企业名称</th><th>eid</th><th>注册国家</th><th>状态</th><th>操作</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                `;
+                await loadEnterprises();
+            } else if (page === 'cert-report') {
+                panel.innerHTML = `<div style="text-align:center;padding:50px;"><h3>📊 企业尽调报告模块开发中...</h3></div>`;
+            }
+        }
+
+        async function loadEnterprises() {
+            try {
+                const res = await fetch(`${API_BASE.replace('/auth', '/apiconfig')}/enterprises`, { headers: getAuthHeaders() });
+                const enterprises = await res.json();
+                document.querySelector('#enterpriseTable tbody').innerHTML = enterprises.map(e => `
+                    <tr>
+                        <td>${e.ename || '-'}</td>
+                        <td>${e.eid || '-'}</td>
+                        <td>${e.reg_country_code || '-'}</td>
+                        <td>${e.status_code || '-'}</td>
+                        <td>
+                            <button class="btn btn-edit" onclick="viewEnterpriseDetail('${e.eid}')">详情</button>
+                            <button class="btn btn-del" onclick="deleteEnterprise(${e.id})">删除</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) { console.error('加载企业信息失败', e); }
+        }
+
+        // 查看企业详情弹窗
+        async function viewEnterpriseDetail(eid) {
+            try {
+                const res = await fetch(`${API_BASE.replace('/auth', '/apiconfig')}/enterprise-detail/${eid}`, { headers: getAuthHeaders() });
+                if (!res.ok) return alert('获取详情失败');
+                const data = await res.json();
+                const m = data.main;
+                const d = data.detail;
+                
+                const panel = document.getElementById('content-panel');
+                // 先移除已存在的详情弹窗
+                const existingModal = document.getElementById('enterpriseDetailModal');
+                if (existingModal) existingModal.remove();
+                panel.insertAdjacentHTML('beforeend', `
+                    <div id="enterpriseDetailModal" class="modal" style="display:block;">
+                        <div class="modal-content" style="max-width:900px;max-height:90vh;overflow-y:auto;">
+                            <div class="modal-header">
+                                <h3>企业详情 - ${m.ename || eid}</h3>
+                                <span class="close-icon" onclick="closeModal('enterpriseDetailModal')">&times;</span>
+                            </div>
+                            <div style="padding:15px;">
+                                <h4 style="background:#f0f7ff;padding:8px;margin:15px 0 10px;border-left:4px solid #3498db;">基本信息</h4>
+                                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:13px;">
+                                    <div><strong>eid:</strong> ${m.eid||'-'}</div>
+                                    <div><strong>企业名称:</strong> ${m.ename||'-'}</div>
+                                    <div><strong>本地名称:</strong> ${m.ename_local||'-'}</div>
+                                    <div><strong>英文名称:</strong> ${m.ename_en||'-'}</div>
+                                    <div><strong>注册号:</strong> ${m.reg_no||'-'}</div>
+                                    <div><strong>税号:</strong> ${m.tin||'-'}</div>
+                                    <div><strong>LEI码:</strong> ${m.lei||'-'}</div>
+                                    <div><strong>成立年份:</strong> ${m.start_year||'-'}</div>
+                                    <div><strong>成立日期:</strong> ${m.start_date||'-'}</div>
+                                    <div><strong>注册国家:</strong> ${m.reg_country_code||'-'}</div>
+                                    <div><strong>注册城市:</strong> ${m.reg_city||'-'}</div>
+                                    <div><strong>运营状态:</strong> ${m.status_code||'-'}</div>
+                                    <div><strong>总部国家:</strong> ${m.hq_country_code||'-'}</div>
+                                    <div><strong>总部城市:</strong> ${m.hq_city||'-'}</div>
+                                    <div><strong>地址:</strong> ${m.address||'-'}</div>
+                                    <div><strong>员工人数:</strong> ${m.employees_num||'-'}</div>
+                                    <div><strong>公司代表:</strong> ${m.oper_name||'-'}</div>
+                                    <div><strong>主体类型:</strong> ${m.entity_type||'-'}</div>
+                                    <div><strong>注册资本:</strong> ${m.reg_capi||'-'} ${m.reg_capi_currency||''}</div>
+                                </div>
+                                
+                                <h4 style="background:#f0f7ff;padding:8px;margin:15px 0 10px;border-left:4px solid #3498db;">股东信息 (${d.shareholders?.length || 0}条)</h4>
+                                <table style="width:100%;font-size:12px;border-collapse:collapse;">
+                                    <tr style="background:#f8f9fa;"><th>股东名称</th><th>持股比例</th><th>认缴额</th><th>实缴额</th><th>股东类型</th></tr>
+                                    ${d.shareholders && d.shareholders.length ? d.shareholders.map(s => `<tr><td>${s.sh_name||'-'}</td><td>${s.direct_pct||'-'}%</td><td>${s.should_capi_amount||'-'}</td><td>${s.real_capi_amount||'-'}</td><td>${s.sh_entity_type||'-'}</td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:#999;padding:20px;">暂无数据</td></tr>'}
+                                </table>
+                                
+                                <h4 style="background:#f0f7ff;padding:8px;margin:15px 0 10px;border-left:4px solid #3498db;">实控人信息 (${d.controllers?.length || 0}条)</h4>
+                                <table style="width:100%;font-size:12px;border-collapse:collapse;">
+                                    <tr style="background:#f8f9fa;"><th>实控人</th><th>类型</th><th>直接持股</th><th>总持股比例</th></tr>
+                                    ${d.controllers && d.controllers.length ? d.controllers.map(c => `<tr><td>${c.entity_name||'-'}</td><td>${c.entity_type||'-'}</td><td>${c.entity_direct_pct||'-'}%</td><td>${c.entity_total_pct||'-'}%</td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:#999;padding:20px;">暂无数据</td></tr>'}
+                                </table>
+                                
+                                <h4 style="background:#f0f7ff;padding:8px;margin:15px 0 10px;border-left:4px solid #3498db;">受益人信息 (${d.beneficials?.length || 0}条)</h4>
+                                <table style="width:100%;font-size:12px;border-collapse:collapse;">
+                                    <tr style="background:#f8f9fa;"><th>受益人</th><th>类型</th><th>总持股比例</th><th>是否管理层</th></tr>
+                                    ${d.beneficials && d.beneficials.length ? d.beneficials.map(b => `<tr><td>${b.bo_name||'-'}</td><td>${b.bo_type||'-'}</td><td>${b.total_percent||'-'}%</td><td>${b.bo_manager||'-'}</td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:#999;padding:20px;">暂无数据</td></tr>'}
+                                </table>
+                                
+                                <h4 style="background:#f0f7ff;padding:8px;margin:15px 0 10px;border-left:4px solid #3498db;">对外投资 (${d.investments?.length || 0}条)</h4>
+                                <table style="width:100%;font-size:12px;border-collapse:collapse;">
+                                    <tr style="background:#f8f9fa;"><th>被投资公司</th><th>持股比例</th><th>投资金额</th><th>国家</th></tr>
+                                    ${d.investments && d.investments.length ? d.investments.map(i => `<tr><td>${i.invested_name||'-'}</td><td>${i.direct_pct||'-'}%</td><td>${i.should_capi_conv||'-'}</td><td>${i.invested_country_code||'-'}</td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:#999;padding:20px;">暂无数据</td></tr>'}
+                                </table>
+                                
+                                <h4 style="background:#f0f7ff;padding:8px;margin:15px 0 10px;border-left:4px solid #3498db;">行业信息 (${d.industries?.length || 0}条)</h4>
+                                ${d.industries && d.industries.length ? `<div style="display:flex;flex-wrap:wrap;gap:5px;">${d.industries.map(i => `<span style="background:#e8f5e9;padding:4px 8px;border-radius:3px;font-size:12px;">${i.industry_label_cn||i.industry_label_en||'-'}</span>`).join('')}</div>` : '<div style="color:#999;padding:10px;">暂无数据</div>'}
+                                
+                                <h4 style="background:#f0f7ff;padding:8px;margin:15px 0 10px;border-left:4px solid #3498db;">联系方式 (${d.contacts?.length || 0}条)</h4>
+                                <table style="width:100%;font-size:12px;border-collapse:collapse;">
+                                    <tr style="background:#f8f9fa;"><th>类型</th><th>联系方式</th><th>年报年份</th></tr>
+                                    ${d.contacts && d.contacts.length ? d.contacts.map(c => `<tr><td>${c.contact_type||'-'}</td><td>${c.contact_value||'-'}</td><td>${c.reporting_year||'-'}</td></tr>`).join('') : '<tr><td colspan="3" style="text-align:center;color:#999;padding:20px;">暂无数据</td></tr>'}
+                                </table>
+                                
+                                <h4 style="background:#f0f7ff;padding:8px;margin:15px 0 10px;border-left:4px solid #3498db;">识别码 (${d.identifiers?.length || 0}条)</h4>
+                                <table style="width:100%;font-size:12px;border-collapse:collapse;">
+                                    <tr style="background:#f8f9fa;"><th>识别码类型</th><th>识别码名称</th><th>识别码值</th></tr>
+                                    ${d.identifiers && d.identifiers.length ? d.identifiers.map(i => `<tr><td>${i.identifier_code||'-'}</td><td>${i.identifier_name_zh||i.identifier_name||'-'}</td><td>${i.identifier_value||'-'}</td></tr>`).join('') : '<tr><td colspan="3" style="text-align:center;color:#999;padding:20px;">暂无数据</td></tr>'}
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `);
+            } catch (e) { console.error('获取详情失败', e); alert('获取详情失败'); }
+        }
+
+        // 接口参数配置定义
+        const API_PARAM_CONFIG = {
+            'qixin_search': {
+                params: [
+                    { name: 'matchtype', label: '搜索方式', type: 'select', required: true, options: [{value:'name',label:'企业名称'},{value:'code',label:'企业识别码'}], desc: 'name表示以企业名称搜索，code表示以企业识别码搜索' },
+                    { name: 'keyword', label: '搜索关键字', type: 'text', required: true, desc: 'matchtype=name时至少3个字符；matchtype=code时至少5个字符' },
+                    { name: 'country_code', label: '国家/地区代码', type: 'text', required: false, desc: '可支持单个国家/地区筛选，如TR、CN等' },
+                    { name: 'skip', label: '跳过条目数', type: 'number', required: false, default: 0, desc: '默认为0，单页返回10条数据' }
+                ]
+            },
+            'qixin_basic': {
+                params: [
+                    { name: 'eid', label: '企业eid', type: 'text', required: true, desc: '企业唯一标识符' }
+                ]
+            },
+            'qixin_shareholder': {
+                params: [
+                    { name: 'eid', label: '企业eid', type: 'text', required: true, desc: '企业唯一标识符' },
+                    { name: 'skip', label: '跳过条目数', type: 'number', required: false, default: 0, desc: '默认为0，单页返回10条数据' }
+                ]
+            },
+            'qixin_controller': {
+                params: [
+                    { name: 'eid', label: '企业eid', type: 'text', required: true, desc: '企业唯一标识符' },
+                    { name: 'skip', label: '跳过条目数', type: 'number', required: false, default: 0, desc: '默认为0，单页返回10条数据' }
+                ]
+            },
+            'qixin_beneficial': {
+                params: [
+                    { name: 'eid', label: '企业eid', type: 'text', required: true, desc: '企业唯一标识符' },
+                    { name: 'skip', label: '跳过条目数', type: 'number', required: false, default: 0, desc: '默认为0，单页返回10条数据' }
+                ]
+            },
+            'qixin_investment': {
+                params: [
+                    { name: 'eid', label: '企业eid', type: 'text', required: true, desc: '企业唯一标识符' },
+                    { name: 'skip', label: '跳过条目数', type: 'number', required: false, default: 0, desc: '默认为0，单页返回10条数据' }
+                ]
+            },
+            'qixin_industry': {
+                params: [
+                    { name: 'eid', label: '企业eid', type: 'text', required: true, desc: '企业唯一标识符' },
+                    { name: 'industry_type', label: '行业分类标准', type: 'text', required: false, desc: 'NACE(欧洲)、NAICS(北美)、US_SIC(美国)、China_SIC(中国)，多个用逗号分隔' },
+                    { name: 'skip', label: '跳过条目数', type: 'number', required: false, default: 0, desc: '默认为0，单页返回10条数据' }
+                ]
+            },
+            'qixin_contact': {
+                params: [
+                    { name: 'eid', label: '企业eid', type: 'text', required: true, desc: '企业唯一标识符' },
+                    { name: 'contact_type', label: '联系类型', type: 'text', required: false, desc: 'phone(电话)、email(邮箱)、website(网址)、fax(传真)，多个用逗号分隔' },
+                    { name: 'skip', label: '跳过条目数', type: 'number', required: false, default: 0, desc: '默认为0，单页返回10条数据' }
+                ]
+            },
+            'qixin_identifier': {
+                params: [
+                    { name: 'eid', label: '企业eid', type: 'text', required: true, desc: '企业唯一标识符' },
+                    { name: 'type', label: '识别码大类', type: 'text', required: false, desc: 'Global(全球)、Market(金融)、CORP(注册号)、TIN(税号)，多个用逗号分隔' },
+                    { name: 'identifier_code', label: '识别码编号', type: 'text', required: false, desc: '如0000101代表全球法人识别编码，多个用逗号分隔' },
+                    { name: 'skip', label: '跳过条目数', type: 'number', required: false, default: 0, desc: '默认为0，单页返回10条数据' }
+                ]
+            }
+        };
+
+        // 调用接口获取企业信息
+        async function openApiCallModal() {
+            try {
+                // 先移除已存在的弹窗，避免重复绑定事件
+                const existingModal = document.getElementById('apiCallModal');
+                if (existingModal) existingModal.remove();
+                
+                const res = await fetch(`${API_BASE.replace('/auth', '/apiconfig')}/configs`, { headers: getAuthHeaders() });
+                const configs = await res.json();
+                const qixinConfigs = configs.filter(c => c.is_active && c.api_code.startsWith('qixin_'));
+                
+                // 多选框，分列展示，用线区分，优化勾选框大小
+                const checkboxes = qixinConfigs.map((c, idx) => {
+                    const isLeftCol = idx % 2 === 0;
+                    const borderStyle = isLeftCol ? 'border-right:1px solid #eee;' : '';
+                    const paddingStyle = 'padding:6px 8px;';
+                    return `
+                        <label style="display:flex;align-items:center;cursor:pointer;${borderStyle}${paddingStyle}" title="${c.api_name}">
+                            <input type="checkbox" name="api_select" value="${c.api_code}" checked style="width:14px;height:14px;margin-right:4px;">
+                            <span style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.api_name}</span>
+                        </label>
+                    `;
+                }).join('');
+                
+                document.getElementById('content-panel').insertAdjacentHTML('beforeend', `
+                    <div id="apiCallModal" class="modal" style="display:block;">
+                        <div class="modal-content" style="max-width:700px;">
+                            <div class="modal-header">
+                                <h3>调用接口获取企业信息</h3>
+                                <span class="close-icon" onclick="closeModal('apiCallModal')">&times;</span>
+                            </div>
+                            <form id="apiCallForm">
+                                <div class="form-group">
+                                    <label>选择接口（可多选）</label>
+                                    <div style="margin-bottom:8px;">
+                                        <label style="display:flex;align-items:center;cursor:pointer;padding:8px;background:#f8f9fa;border-radius:4px;border:1px solid #ddd;">
+                                            <input type="checkbox" id="selectAllGroup" onchange="toggleApiList(this)" checked style="width:16px;height:16px;margin-right:8px;">
+                                            <span style="font-weight:bold;">全球企业信息</span>
+                                        </label>
+                                    </div>
+                                    <div id="apiListContainer" style="display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #ddd;border-radius:4px;overflow:hidden;">
+                                        ${checkboxes}
+                                    </div>
+                                </div>
+                                <div id="searchParamsContainer">
+                                <div class="form-group">
+                                    <label>搜索关键字 <span style="color:red">*</span></label>
+                                    <input type="text" id="search_keyword" placeholder="请输入企业名称或识别码" required>
+                                    <small style="color:#999;font-size:11px;">名称搜索支持中文、英文等多语种（至少3个字符）；识别码搜索请输入注册号、税号等（至少5个字符）</small>
+                                </div>
+                                <div class="form-group">
+                                    <label>搜索方式</label>
+                                    <select id="search_matchtype">
+                                        <option value="name">企业名称</option>
+                                        <option value="code">企业识别码</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>国家/地区代码（可选）</label>
+                                    <input type="text" id="search_country" placeholder="如：CN、US、JP">
+                                </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-cancel" onclick="closeModal('apiCallModal')">取消</button>
+                                    <button type="submit" class="btn btn-save">调用</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                `);
+                document.getElementById('apiCallForm').addEventListener('submit', callApi);
+            } catch (e) { alert('加载接口列表失败'); }
+        }
+
+        async function callApi(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            try {
+                // 获取选中的接口
+                const selectedApis = Array.from(document.querySelectorAll('input[name="api_select"]:checked')).map(cb => cb.value);
+                if (selectedApis.length === 0) {
+                    alert('请至少选择一个接口');
+                    return;
+                }
+                        
+                const keyword = document.getElementById('search_keyword').value.trim();
+                const matchtype = document.getElementById('search_matchtype').value;
+                const countryCode = document.getElementById('search_country').value;
+            
+                // 按API文档校验关键字最小长度
+                if (matchtype === 'name' && keyword.length < 3) {
+                    alert('名称搜索至少输3个字符（中文也算），请输入更长的名称，如"嵊志科创"。');
+                    return;
+                }
+                if (matchtype === 'code' && keyword.length < 5) {
+                    alert('识别码搜索至少输5个字符。');
+                    return;
+                }
+                        
+                // 关闭输入弹窗
+                closeModal('apiCallModal');
+                
+                // 分页获取所有企业数据
+                let allEnterprises = [];
+                let skip = 0;
+                let total = 0;
+                let hasMore = true;
+                
+                while (hasMore) {
+                    const searchParams = { matchtype, keyword, skip };
+                    if (countryCode) searchParams.country_code = countryCode;
+                    
+                    const searchRes = await fetch(`${API_BASE.replace('/auth', '/apiconfig')}/call`, {
+                        method: 'POST',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify({ api_code: 'qixin_search', params: searchParams })
+                    });
+                    const searchResult = await searchRes.json();
+                    
+                    if (!['200','201'].includes(searchResult.status) || !searchResult.data?.items?.length) {
+                        break;
+                    }
+                    
+                    const { items, num, total: resTotal } = searchResult.data;
+                    allEnterprises = allEnterprises.concat(items);
+                    total = resTotal;
+                    skip += num;
+                    
+                    // 如果已获取数量 >= 总数或本次返回数量 < 10，结束循环
+                    if (skip >= total || num < 10) {
+                        hasMore = false;
+                    }
+                }
+                
+                if (allEnterprises.length === 0) {
+                    alert('搜索失败：未找到匹配的企业');
+                    return;
+                }
+                
+                console.log(`共获取 ${allEnterprises.length} 家企业 (total: ${total})`);
+                showEnterpriseSelectModal(allEnterprises, selectedApis);
+                        
+            } catch (err) { 
+                console.error('callApi error:', err);
+                alert('调用失败：' + (err.message || '未知错误')); 
+            }
+        }
+                
+        // 显示企业选择弹窗
+        function showEnterpriseSelectModal(enterprises, selectedApis) {
+            const existing = document.getElementById('enterpriseSelectModal');
+            if (existing) existing.remove();
+                    
+            const apisToCall = selectedApis.filter(code => code !== 'qixin_search');
+            const apiListHtml = apisToCall.map(code => `<span style="background:#e3f2fd;padding:2px 6px;border-radius:3px;font-size:11px;margin-right:4px;">${getApiName(code)}</span>`).join('');
+                    
+            document.getElementById('content-panel').insertAdjacentHTML('beforeend', `
+                <div id="enterpriseSelectModal" class="modal" style="display:block;z-index:2000;">
+                    <div class="modal-content" style="max-width:600px;max-height:80vh;overflow-y:auto;">
+                        <div class="modal-header">
+                            <h3>选择企业（共${enterprises.length}条）</h3>
+                            <span class="close-icon" onclick="closeModal('enterpriseSelectModal')">&times;</span>
+                        </div>
+                        <div style="padding:15px;">
+                            <div style="background:#f8f9fa;padding:10px;border-radius:4px;margin-bottom:12px;font-size:12px;">
+                                <strong>将调用的接口：</strong>${apiListHtml || '无'}
+                            </div>
+                            <div style="margin-bottom:10px;padding:8px;background:#f0f7ff;border-radius:4px;border:1px solid #ddd;">
+                                <label style="display:flex;align-items:center;cursor:pointer;font-weight:bold;">
+                                    <input type="checkbox" id="selectAllEnterprises" onchange="toggleAllEnterprises(this)" style="width:14px;height:14px;margin-right:8px;">
+                                    <span>全选/取消全选</span>
+                                </label>
+                            </div>
+                            <div style="max-height:350px;overflow-y:auto;border:1px solid #ddd;border-radius:4px;padding:8px;">
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;">
+                                    ${enterprises.map((ent, idx) => `
+                                        <label style="display:flex;align-items:center;cursor:pointer;padding:6px 8px;border-bottom:1px solid #f0f0f0;${idx % 2 === 0 ? 'border-right:1px solid #eee;' : ''}" title="${ent.ename || ent.eid}${ent.status ? ' [状态:' + getEnterpriseStatusText(ent.status) + ']' : ''}">
+                                            <input type="checkbox" name="enterprise_select" value="${ent.eid}" data-ename="${ent.ename || ent.eid}" style="width:14px;height:14px;margin-right:6px;flex-shrink:0;">
+                                            <div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;">
+                                                <span style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;">${ent.ename || ent.eid}</span>
+                                                ${ent.status ? `<span style="font-size:10px;color:#666;background:#f0f0f0;padding:1px 4px;border-radius:2px;flex-shrink:0;">${getEnterpriseStatusText(ent.status)}</span>` : ''}
+                                            </div>
+                                        </label>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div style="margin-top:15px;text-align:center;">
+                                <button class="btn btn-save" onclick="confirmEnterpriseSelection()" style="padding:8px 24px;">确认选择并调用</button>
+                                <button class="btn btn-cancel" onclick="closeModal('enterpriseSelectModal')" style="margin-left:10px;">取消</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `);
+        }
+                
+        // 全选/取消全选企业
+        function toggleAllEnterprises(cb) {
+            document.querySelectorAll('input[name="enterprise_select"]').forEach(el => el.checked = cb.checked);
+        }
+                
+        // 确认选择并开始调用
+        async function confirmEnterpriseSelection() {
+            const selectedEnterprises = Array.from(document.querySelectorAll('input[name="enterprise_select"]:checked')).map(cb => ({
+                eid: cb.value,
+                ename: cb.getAttribute('data-ename')
+            }));
+                    
+            if (selectedEnterprises.length === 0) {
+                alert('请至少选择一个企业');
+                return;
+            }
+                    
+            // 获取之前选中的接口
+            const selectedApis = Array.from(document.querySelectorAll('input[name="api_select"]:checked')).map(cb => cb.value);
+            const apisToCall = selectedApis.filter(code => code !== 'qixin_search');
+                    
+            closeModal('enterpriseSelectModal');
+            showProgressModal();
+                    
+            let totalSuccess = 0;
+            let totalFail = 0;
+                    
+            for (let i = 0; i < selectedEnterprises.length; i++) {
+                const { eid, ename } = selectedEnterprises[i];
+                updateProgress(`正在处理：${ename} (${i + 1}/${selectedEnterprises.length})`, 'current');
+                        
+                // 第一步：调用基本信息接口保存企业主表
+                try {
+                    updateProgress(`[${i + 1}/${selectedEnterprises.length}] ${ename} - 保存基本信息...`, 'basic');
+                    const basicRes = await fetch(`${API_BASE.replace('/auth', '/apiconfig')}/call`, {
+                        method: 'POST',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify({ api_code: 'qixin_basic', params: { eid } })
+                    });
+                    const basicResult = await basicRes.json();
+                    if (!['200','201'].includes(basicResult.status)) {
+                        totalFail++;
+                        updateProgressResult(`enterprise_${i}`, false, `${ename} - 基本信息保存失败: ${basicResult.message || '失败'}`);
+                        continue; // 基本信息保存失败，跳过该企业
+                    }
+                    updateProgressResult(`enterprise_${i}`, true, `${ename} - 基本信息已保存`);
+                } catch (err) {
+                    totalFail++;
+                    updateProgressResult(`enterprise_${i}`, false, `${ename} - 基本信息保存失败: ${err.message}`);
+                    continue;
+                }
+                        
+                // 第二步：调用其他接口保存明细
+                for (let j = 0; j < apisToCall.length; j++) {
+                    const apiCode = apisToCall[j];
+                    const apiName = getApiName(apiCode);
+                    const progressKey = `${eid}_${apiCode}`;
+                            
+                    updateProgress(`[${i + 1}/${selectedEnterprises.length}] ${ename} - ${apiName}...`, progressKey);
+                            
+                    try {
+                        const res = await fetch(`${API_BASE.replace('/auth', '/apiconfig')}/call`, {
+                            method: 'POST',
+                            headers: getAuthHeaders(),
+                            body: JSON.stringify({ api_code: apiCode, params: { eid } })
+                        });
+                        const result = await res.json();
+                        if (['200','201'].includes(result.status)) {
+                            totalSuccess++;
+                            updateProgressResult(progressKey, true, `${ename} - ${apiName}: 成功`);
+                        } else {
+                            totalFail++;
+                            updateProgressResult(progressKey, false, `${ename} - ${apiName}: ${result.message || '失败'}`);
+                        }
+                    } catch (err) {
+                        totalFail++;
+                        updateProgressResult(progressKey, false, `${ename} - ${apiName}: ${err.message}`);
+                    }
+                            
+                    await new Promise(r => setTimeout(r, 300));
+                }
+                        
+                await new Promise(r => setTimeout(r, 500));
+            }
+                    
+            updateProgress(`全部完成！企业:${selectedEnterprises.length}个, 成功:${totalSuccess}, 失败:${totalFail}`, 'done');
+                    
+            setTimeout(() => {
+                closeModal('apiProgressModal');
+                loadEnterprises();
+            }, 2000);
+        }
+        
+        // 获取企业状态中文映射
+        function getEnterpriseStatusText(statusCode) {
+            const statusMap = {
+                '1': '存续',
+                '2': '注销',
+                '3': '吊销',
+                '4': '撤销',
+                '5': '迁出',
+                '6': '设立中',
+                '7': '清算中',
+                '8': '停业',
+                '9': '其他',
+                '10': '空',
+                '11': '歇业',
+                '12': '责令关闭',
+                '13': '已取缔非法社会组织',
+                '14': '涉嫌非法社会组织'
+            };
+            return statusMap[statusCode] || statusCode || '-';
+        }
+        function toggleApiList(checkbox) {
+            const apiContainer = document.getElementById('apiListContainer');
+            const searchContainer = document.getElementById('searchParamsContainer');
+            const display = checkbox.checked ? 'grid' : 'none';
+            if (apiContainer) apiContainer.style.display = display;
+            if (searchContainer) searchContainer.style.display = checkbox.checked ? 'block' : 'none';
+        }
+        
+        // 获取接口中文名称
+        function getApiName(apiCode) {
+            const nameMap = {
+                'qixin_search': '全球企业模糊搜索',
+                'qixin_basic': '全球企业基本信息',
+                'qixin_shareholder': '全球企业股东信息',
+                'qixin_controller': '全球企业实控人',
+                'qixin_beneficial': '全球企业受益人',
+                'qixin_investment': '全球企业对外投资',
+                'qixin_industry': '全球企业行业信息',
+                'qixin_contact': '全球企业联系信息',
+                'qixin_identifier': '全球企业识别码'
+            };
+            return nameMap[apiCode] || apiCode;
+        }
+        
+        // 显示进度弹窗
+        function showProgressModal() {
+            const existing = document.getElementById('apiProgressModal');
+            if (existing) existing.remove();
+            
+            document.getElementById('content-panel').insertAdjacentHTML('beforeend', `
+                <div id="apiProgressModal" class="modal" style="display:block;">
+                    <div class="modal-content" style="max-width:450px;">
+                        <div class="modal-header">
+                            <h3>接口调用进度</h3>
+                        </div>
+                        <div id="progressStatus" style="padding:20px;text-align:center;font-size:16px;">
+                            准备中...
+                        </div>
+                        <div id="progressResults" style="max-height:250px;overflow-y:auto;padding:10px;border-top:1px solid #eee;">
+                        </div>
+                    </div>
+                </div>
+            `);
+        }
+        
+        // 更新进度状态
+        function updateProgress(message, apiKey) {
+            const status = document.getElementById('progressStatus');
+            if (status) status.innerHTML = `⏳ ${message}`;
+        }
+        
+        // 更新单个接口结果
+        function updateProgressResult(apiKey, success, message) {
+            const container = document.getElementById('progressResults');
+            if (!container) return;
+            
+            const icon = success ? '✅' : '❌';
+            const color = success ? '#28a745' : '#dc3545';
+            const name = getApiName(apiKey);
+            
+            const html = `<div style="display:flex;align-items:center;padding:8px;border-bottom:1px solid #f0f0f0;">
+                <span style="font-size:18px;margin-right:10px;">${icon}</span>
+                <span style="flex:1;color:${color};font-weight:500;">${name}</span>
+                <span style="color:#666;font-size:12px;">${message}</span>
+            </div>`;
+            
+            // 如果已存在则更新，否则添加
+            const existing = document.getElementById(`result_${apiKey}`);
+            if (existing) {
+                existing.innerHTML = html;
+            } else {
+                container.insertAdjacentHTML('beforeend', `<div id="result_${apiKey}">${html}</div>`);
+            }
+        }
+
+        function viewEnterprise(e) {
+            alert(JSON.stringify(e, null, 2));
+        }
+
+        async function deleteEnterprise(id) {
+            if (!confirm('确定删除吗？')) return;
+            try {
+                const res = await fetch(`${API_BASE.replace('/auth', '/apiconfig')}/enterprises/${id}`, { method: 'DELETE', headers: getAuthHeaders() });
+                if (res.ok) { loadEnterprises(); alert('删除成功'); }
+            } catch (e) { alert('删除失败'); }
+        }
+
+        function openEnterpriseModal() {
+            alert('手动新增企业功能开发中，请使用"调用接口获取"功能');
+        }
+
+        function loadOpsPage(page, title) {
+            document.getElementById('content-panel').innerHTML = `<div style="text-align:center;padding:50px;"><h1 style="color:#ccc;">🛠️</h1><h3>${title} 模块开发中...</h3></div>`;
+        }
+        function loadInteractionPage(page, title) {
+            document.getElementById('content-panel').innerHTML = `<div style="text-align:center;padding:50px;"><h1 style="color:#3498db;">🔄</h1><h3>${title} 模块开发中...</h3></div>`;
+        }
+        function closeModal(id) { 
+            const el = document.getElementById(id);
+            if (el) {
+                el.style.display = 'none';
+                // 对于详情弹窗，直接移除DOM避免重复
+                if (id === 'enterpriseDetailModal' || id === 'logDetailModal' || id === 'enterpriseSelectModal') {
+                    el.remove();
+                }
+            }
+        }
+    </script>
+</body>
+</html>

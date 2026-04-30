@@ -1,0 +1,384 @@
+上海生腾数据科技有限公司
+
+88.45-全球企业受益人
+
+文档修订历史记录
+文档版本
+
+修订内容
+
+修订日期
+
+1.00
+
+2026-01-29 14:11:10
+
+Page 1/6
+
+上海生腾数据科技有限公司
+
+1、接口介绍
+通过企业id查询企业的受益人信息，包括受益人名称、所在国家或地区、是否是管理层、路径
+等。
+
+2、接口地址
+https://api.qixin.com/APIService/globalEnterprise/enterprise/beneficial
+
+3、数据格式
+JSON
+
+4、请求方法
+GET
+
+5、请求示例
+https://api.qixin.com/APIService/globalEnterprise/ownership/shareholderInfo?eid=79a
+71d5a-93e4-4de6-88ca-2564133a3200
+
+6、接口描述
+6.1 请求参数（Header）
+参数名
+
+字段类型
+
+必填
+
+描述
+
+Auth-Version
+appkey
+
+String
+String
+
+是
+是
+
+timestamp
+
+String
+
+是
+
+sign
+
+String
+
+是
+
+2.0（参数值），固定传入：2.0
+启信开放平台获取，获取方式：个人中心-安全
+中心-API密钥，获取appkey的同时，请完成IP
+白名单的配置：个人中心-安全中心-APIIP白名单
+设置，如未配置，接口调试会报错“104未添加I
+P白名单”
+UNIX时间戳，精确到毫秒，示例：1656921036
+000，当前系统时间近10分钟有效
+验证加密值，加密规则：appkey+timestamp+s
+ecret_key组成的32位md5加密的小写字符串（
+实际加密不带入‘+’）
+
+6.2 请求参数（Query）
+
+Page 2/6
+
+上海生腾数据科技有限公司
+
+参数名
+
+字段类型
+
+必填
+
+描述
+
+eid
+skip
+
+String
+Number
+
+是
+否
+
+企业eid
+跳过条目数（默认为0，单页返回10条数据）
+
+6.3 响应参数（Response）
+参数名
+
+字段类型
+
+字段长度 必填描述
+
+Object
+
+10
+255
+32
+-
+
+参数名
+
+字段类型
+
+字段长度 必填描述
+
+total
+num
+items
+
+Number
+Number
+Object
+
+-
+
+参数名
+
+字段类型
+
+字段长度 必填描述
+
+bo_eid
+bo_name
+bo_gender
+bo_birthdate
+bo_country_cod
+e
+bo_type
+
+String
+String
+String
+String
+String
+
+255
+255
+16
+16
+16
+
+否
+否
+否
+否
+否
+
+受益人id
+受益人名称
+受益人性别
+受益人出生日期
+受益人所在国家代码
+
+String
+
+16
+
+否
+
+bo_manager
+
+String
+
+16
+
+否
+
+bo_controller
+
+String
+
+16
+
+否
+
+total_percent
+direct_percent
+
+String
+String
+
+255
+255
+
+否
+否
+
+受益所有人类型，P个人E企业U其他UE未在
+工商注册的企业或组织
+受益人是否同时是管理层，1现任管理层，
+2前任管理层，0非管理层
+此受益人是否为具有重大控制权的人，股权
+大于25%则定义为1，否则为0
+总持股比例，1为上限
+直接持股比例，1为上限
+
+status
+message
+sign
+data
+
+否
+否
+否
+否
+
+返回结果状态
+返回结果消息
+数据签名
+
+data
+
+否
+否
+否
+
+返回列表中的记录总条数
+当前返回的条目数
+企业受益人数据
+
+items
+
+Page 3/6
+
+上海生腾数据科技有限公司
+
+indirect_percent String
+stock_reveal
+String
+
+255
+16
+
+否
+否
+
+level
+path
+
+16
+32767
+
+否
+否
+
+String
+String
+
+间接持股比例，1为上限
+受益人的所有权百分比是否未披露，1已披
+露，0未披露
+受益人与查询主体之间的层级
+受益人关系路径
+
+6.4 响应参数示例
+{
+"data": {
+"items": [
+{
+"bo_birthdate": "1980-08-01",
+"bo_controller": "1",
+"bo_country_code": "BE",
+"bo_eid": "a2c56b1899341ee064c5920916cd1a7b",
+"bo_gender": "M",
+"bo_manager": "1",
+"bo_name": "MR PHILIPPE PROVOST",
+"bo_type": "",
+"direct_percent": "1",
+"indirect_percent": "0",
+"level": "1",
+"path": {
+"links": [
+{
+"percent": "1.0",
+"sourceId": "a2c56b18-9934-1ee0-64c5-920916cd1a7b",
+"targetId": "79a71d5a93e44de688ca2564133a3200",
+
+Page 4/6
+
+上海生腾数据科技有限公司
+
+"type": ""
+}
+],
+"nodes": [
+{
+"key": true,
+"label": "P",
+"name": "MR PHILIPPE PROVOST",
+"uid": "a2c56b18-9934-1ee0-64c5-920916cd1a7b"
+},
+{
+"key": true,
+"label": "P",
+"name": "SELARL PROVOST PHILIPPE",
+"uid": "79a71d5a93e44de688ca2564133a3200"
+}
+]
+},
+"stock_reveal": "1",
+"total_percent": "1"
+}
+],
+"num": 1,
+"total": 1
+},
+
+Page 5/6
+
+上海生腾数据科技有限公司
+
+"message": "操作成功",
+"sign": "8190856ab61849d88033108140d4f0ed",
+"status": "200"
+}
+
+7、错误码参照
+返回结果
+
+状态
+
+200
+201
+202
+203
+207
+208
+209
+213
+214
+216
+220
+101
+102
+103
+104
+105
+109
+110
+113
+
+查询成功
+查询无结果
+该实时查询Job进行中
+数据正在更新，请稍后查询
+查询错误，请联系技术人员
+参数名错误或参数为空
+接口查询异常，请联系技术人员
+调用次数超过今日额度限制
+接口调用鉴权失败
+调用次数超过账户额度限制
+证件号未校验
+Appkey无效
+账户余额不足
+appkey被停用
+未添加IP白名单
+未授权调用该接口
+接口被停用等其他状态
+账户已过期
+账户未激活
+
+Page 6/6
+
+

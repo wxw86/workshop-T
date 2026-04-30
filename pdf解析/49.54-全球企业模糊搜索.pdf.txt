@@ -1,0 +1,353 @@
+上海生腾数据科技有限公司
+
+49.54-全球企业模糊搜索
+
+文档修订历史记录
+文档版本
+
+修订内容
+
+修订日期
+
+1.00
+
+2026-01-22 10:34:10
+
+Page 1/5
+
+上海生腾数据科技有限公司
+
+1、接口介绍
+根据关键词模糊搜索企业名称或识别码。企业名称支持中文、英文、日文等多语种输入，识别
+码支持注册号、税号、LEI码等输入。
+
+2、接口地址
+https://api.qixin.com/APIService/globalEnterprise/enterprise/search
+
+3、数据格式
+JSON
+
+4、请求方法
+GET
+
+5、请求示例
+https://api.qixin.com/APIService/globalEnterprise/enterprise/search?matchtype=name&
+keyword=CAGKAN GIDA SANAYI VE&country_code=TR
+
+6、接口描述
+6.1 请求参数（Header）
+参数名
+
+字段类型
+
+必填
+
+描述
+
+Auth-Version
+appkey
+
+String
+String
+
+是
+是
+
+timestamp
+
+String
+
+是
+
+sign
+
+String
+
+是
+
+2.0（参数值），固定传入：2.0
+启信开放平台获取，获取方式：个人中心-安全
+中心-API密钥，获取appkey的同时，请完成IP
+白名单的配置：个人中心-安全中心-APIIP白名单
+设置，如未配置，接口调试会报错“104未添加I
+P白名单”
+UNIX时间戳，精确到毫秒，示例：1656921036
+000，当前系统时间近10分钟有效
+验证加密值，加密规则：appkey+timestamp+s
+ecret_key组成的32位md5加密的小写字符串（
+实际加密不带入‘+’）
+
+6.2 请求参数（Query）
+
+Page 2/5
+
+上海生腾数据科技有限公司
+
+参数名
+
+字段类型
+
+必填
+
+描述
+
+matchtype
+
+String
+
+是
+
+keyword
+
+String
+
+是
+
+country_code
+
+String
+
+否
+
+skip
+
+Number
+
+否
+
+搜索方式，name表示以企业名称搜索，code表
+示以企业识别码搜索，二选一。
+企业搜索关键字，支持2种方式，(1)当matchty
+pe=name时，支持企业英文名称、当地语言名
+称进行查询，至少输入3个字符，不允许输入公
+司、有限公司、Ltd等词；(2)当matchtype=cod
+e时，支持企业代码搜索，至少输入5个字符。
+可支持单个国家/地区筛选，具体值见附录数据
+字典。
+跳过条目数（默认为0，单页返回10条数据）
+
+6.3 响应参数（Response）
+参数名
+
+字段类型
+
+字段长度 必填描述
+
+status
+message
+sign
+data
+
+String
+String
+String
+Object
+
+10
+255
+32
+-
+
+参数名
+
+字段类型
+
+字段长度 必填描述
+
+total
+items
+num
+
+Number
+Array
+Number
+
+10
+10
+
+参数名
+
+字段类型
+
+字段长度 必填描述
+
+eid
+ename
+ename_local
+country
+country_code
+
+String
+String
+String
+String
+String
+
+36
+255
+255
+64
+16
+
+是
+是
+是
+是
+
+返回结果状态
+返回结果消息
+数据签名
+返回查询结果，如果没有匹配记录则返回空
+。具体字段含义见下表
+
+data
+
+是
+是
+是
+
+返回列表中记录总数
+数据列表
+当前返回列表的总条数
+
+items
+
+是
+是
+是
+是
+是
+
+企业eid
+企业通用名称
+企业本地名称
+国家/地区名称
+国家/地区代码
+
+Page 3/5
+
+上海生腾数据科技有限公司
+
+status
+
+String
+
+255
+
+是
+
+industry
+String
+address
+String
+identifier_code String
+identifier_other_ String
+code
+lei
+String
+
+255
+2000
+255
+255
+
+是
+是
+是
+是
+
+企业状态，枚举值：1存续，2注销，3吊销
+，4撤销，5迁出，6设立中，7清算中，8停
+业，9其他，10空，11歇业，12责令关闭，
+13已取缔非法社会组织，14涉嫌非法社会
+组织
+企业行业
+企业地址
+企业主要识别码
+企业其他识别码
+
+255
+
+是
+
+全球法人识别编码
+
+6.4 响应参数示例
+{
+"data": {
+"items": [
+{
+"address": "SAKARYA MAH. ULU CAD. TAN SOK. NO.4 KAT.3 D.42",
+"country": "土耳其",
+"country_code": "TR",
+"eid": "f7e1d649-698e-8ed2-7ece-e9bafba93b00",
+"ename": "CAGKAN GIDA SANAYI VE TICARET LIMITED SIRKETI",
+"ename_local": "CAGKAN GIDA SANAYI VE TICARET LIMITED SIRKETI",
+"identifier_code": "46043",
+"identifier_other_code": "",
+"industry": "All Other Miscellaneous Food Manufacturing",
+"lei": "",
+"status": "1"
+}
+
+Page 4/5
+
+上海生腾数据科技有限公司
+
+],
+"num": 1,
+"total": 1
+},
+"message": "操作成功",
+"sign": "9f3257658d394420bfb2bc66fe2f157a",
+"status": "200"
+}
+
+7、错误码参照
+返回结果
+
+状态
+
+200
+201
+202
+203
+207
+208
+209
+213
+214
+216
+220
+101
+102
+103
+104
+105
+109
+110
+113
+
+查询成功
+查询无结果
+该实时查询Job进行中
+数据正在更新，请稍后查询
+查询错误，请联系技术人员
+参数名错误或参数为空
+接口查询异常，请联系技术人员
+调用次数超过今日额度限制
+接口调用鉴权失败
+调用次数超过账户额度限制
+证件号未校验
+Appkey无效
+账户余额不足
+appkey被停用
+未添加IP白名单
+未授权调用该接口
+接口被停用等其他状态
+账户已过期
+账户未激活
+
+Page 5/5
+
+
